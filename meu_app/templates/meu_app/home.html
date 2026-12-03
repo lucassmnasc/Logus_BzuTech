@@ -1,7 +1,7 @@
 {% extends 'meu_app/base.html' %}
 {% load static %}
 {% block title %}Bzu Tech | Simulador IoT{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/home.css' %}?v=5">{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/home.css' %}?v=6">{% endblock %}
 
 {% block content %}
 <section class="hero glass">
@@ -29,7 +29,97 @@
     <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'questionario' %}{% else %}{% url 'login' %}{% endif %}">Iniciar simulação</a>
   </div>
 </section>
-<div class="faixa"></div>
+<footer class="faixa rodape-bzu" aria-label="Rodapé Bzu Tech">
+  <div class="rodape-wrap">
+    <div class="rodape-topo">
+      <div class="rodape-marca">
+        <a href="{% url 'home' %}">
+          <img src="{% static 'meu_app/img/bzu_tech_logo.png' %}" alt="Bzu Tech">
+        </a>
+      </div>
+
+      <div class="rodape-col">
+        <h4>Sobre a Bzu</h4>
+        <ul>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Sobre a Bzu</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Solução Bzu</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Segmentos de Mercado</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Diferenciais Competitivo</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Cases Bzu</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Inovação Bzu</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Time Bzu</a></li>
+        </ul>
+      </div>
+
+      <div class="rodape-col">
+        <h4>Solução Bzu</h4>
+        <ul>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Sistema Bzu</a></li>
+          <li><a href="{% url 'login' %}">Minha Conta Free</a></li>
+        </ul>
+      </div>
+
+      <div class="rodape-col">
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Política de Privacidade</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">Termos e Condições de Uso</a></li>
+          <li><a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">LGPD</a></li>
+        </ul>
+      </div>
+
+      <div class="rodape-col">
+        <h4>Segue a Bzu</h4>
+        <div class="rodape-redes">
+          <a href="https://www.instagram.com/bzutech" target="_blank" rel="noopener noreferrer" aria-label="Instagram da Bzu Tech">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+              <circle cx="12" cy="12" r="4.2"></circle>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/company/bzutech" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn da Bzu Tech">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path d="M5.4 3.5A2.1 2.1 0 1 0 5.4 7.7a2.1 2.1 0 0 0 0-4.2ZM3.6 9.2h3.6V20.5H3.6V9.2Zm5.9 0h3.4v1.6h.1c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.6v6H17.3v-5.3c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8v5.4H9.5V9.2Z"/>
+            </svg>
+          </a>
+        </div>
+        <div class="rodape-links-contato">
+          <a href="mailto:bzu@bzutech.com">bzu@bzutech.com</a>
+          <a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">www.bzutech.com</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="rodape-meio">
+      <div class="rodape-endereco">
+        <h4>Onde Estamos</h4>
+        <p>Av. Gov. Agamenon Magalhães, 2936<br>Sobrado Empresarial - Sala 902<br>Espinheiro - Recife/PE - CEP: 52010-075</p>
+      </div>
+
+      <div class="rodape-tel">
+        <span>Atendimento ao Cliente</span>
+        <a href="tel:+558130798575">+55 81 3079-8575</a>
+      </div>
+
+      <div class="rodape-tel">
+        <span>Comercial e Suporte</span>
+        <a href="tel:+5581992259287">+55 81 99225-9287</a>
+      </div>
+
+      <div class="rodape-cta">
+        <a class="btn-comercial-bzu" href="https://wa.me/5581992259287" target="_blank" rel="noopener noreferrer">Comercial BZU</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="rodape-base">
+    <div class="rodape-base-wrap">
+      <span>© 2026 Bzu Tech - Solução IoT para máxima eficiência. CNPJ: 39.932.361/0001-01</span>
+      <span class="rodape-logus">Construído por Logus</span>
+    </div>
+  </div>
+</footer>
 {% endblock %}
 
 {% block js %}<script src="{% static 'meu_app/js/home.js' %}"></script>{% endblock %}
