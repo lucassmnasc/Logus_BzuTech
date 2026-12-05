@@ -1,5 +1,25 @@
 .auth-card--conta .perfil-intro {
-  margin-bottom: 24px;
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+
+.aviso-tempo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 12px 16px;
+  border: 1px solid rgba(224, 159, 241, 0.4);
+  border-radius: 12px;
+  background: rgba(187, 29, 212, 0.14);
+  color: #f4e6fa;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.aviso-tempo__icone {
+  font-size: 18px;
+  flex-shrink: 0;
 }
 
 .auth-form--conta {

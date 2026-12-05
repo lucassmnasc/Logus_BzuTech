@@ -1,7 +1,7 @@
 {% extends 'meu_app/base.html' %}
 {% load static %}
 {% block title %}Meu perfil | Bzu Tech{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/perfil.css' %}">{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/perfil.css' %}?v=2">{% endblock %}
 
 {% block content %}
 <section class="perfil-container">
@@ -31,6 +31,53 @@
         <button class="btn btn-primary btn-sm perfil-sair" type="submit">Sair</button>
       </form>
     </div>
+  </section>
+
+  <section class="perfil-card glass perfil-simulacoes" aria-labelledby="titulo-suas-simulacoes">
+    <div class="simulacoes-topo">
+      <div>
+        <p class="perfil-eyebrow">HISTÓRICO DE DIAGNÓSTICOS</p>
+        <h2 id="titulo-suas-simulacoes">Suas Simulações</h2>
+      </div>
+      {% if simulacoes %}
+      <a class="btn btn-primary btn-sm" href="{% url 'questionario' %}">Nova Simulação</a>
+      {% endif %}
+    </div>
+
+    {% if simulacoes %}
+    <div class="simulacoes-lista">
+      {% for sim in simulacoes %}
+      <article class="sim-item">
+        <div class="sim-item__info">
+          <div class="sim-item__cabecalho">
+            <span class="sim-badge">Simulação #{{ sim.pk }}</span>
+            <time class="sim-data" datetime="{{ sim.criado_em|date:'c' }}">{{ sim.criado_em|date:"d/m/Y · H:i" }}</time>
+          </div>
+          <h3>{{ sim.setor_rotulo }}</h3>
+          <div class="sim-kpis">
+            {% if sim.area_m2 %}<span>Área: <strong>{{ sim.area_m2 }} m²</strong></span>{% endif %}
+            {% if sim.economia_anual_fmt %}
+            <span>Economia est.: <strong>{{ sim.economia_anual_fmt }}/ano</strong></span>
+            <span>Payback: <strong>{{ sim.payback_fmt }}</strong></span>
+            <span>ROI (12m): <strong>{{ sim.roi_fmt }}</strong></span>
+            {% else %}
+            <span>Status: <strong>Em processamento</strong></span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="sim-item__acoes">
+          <a class="btn btn-primary btn-sm" href="{% url 'resultado' sim.pk %}">Ver resultado</a>
+          <a class="btn btn-outline sim-btn-pdf" href="{% url 'relatorio_simulacao_pdf' sim.pk %}">⬇ Relatório PDF</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="simulacoes-vazio">
+      <p>Você ainda não realizou simulações</p>
+      <a class="btn btn-primary btn-sm" href="{% url 'questionario' %}">Iniciar uma Simulação</a>
+    </div>
+    {% endif %}
   </section>
 </section>
 {% endblock %}

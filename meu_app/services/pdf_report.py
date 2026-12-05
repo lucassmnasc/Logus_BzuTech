@@ -76,7 +76,7 @@ def _cabecalho_rodape(canvas, doc):
     canvas.setFont("Helvetica-Bold", 11)
     canvas.drawCentredString(20 * mm, altura - 12.4 * mm, "B")
     canvas.setFont("Helvetica-Bold", 14)
-    canvas.drawString(28 * mm, altura - 10 * mm, "Bizu AI")
+    canvas.drawString(28 * mm, altura - 10 * mm, '"Bizu" AI')
     canvas.setFont("Helvetica", 8.5)
     canvas.setFillColor(LILAS)
     canvas.drawString(28 * mm, altura - 15 * mm, "Diagnóstico IoT · Bzu Tech")
@@ -236,6 +236,174 @@ def gerar_pdf(simulacao: Dict[str, Any]) -> bytes:
         "Metodologia: valores de referência do catálogo Bzu Tech ajustados por segmento, modo de operação e "
         "maturidade de coleta de dados. Quando informados, a conta de energia e o gasto com manutenção são "
         "considerados diretamente no cálculo.", est["pequeno"]))
+
+    doc.build(h, onFirstPage=_cabecalho_rodape, onLaterPages=_cabecalho_rodape)
+    return buffer.getvalue()
+
+
+def nome_arquivo_questionario(empresa: str, pk: int) -> str:
+    slug = unicodedata.normalize("NFKD", empresa or "operacao").encode("ascii", "ignore").decode()
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", slug).strip("_") or "operacao"
+    return f"Bizu_Simulacao_{pk}_{slug[:36]}.pdf"
+
+
+def _grafico_projecao_5_anos(serie_anos):
+    d = Drawing(175 * mm, 64 * mm)
+    ch = VerticalBarChart()
+    ch.x, ch.y = 16 * mm, 10 * mm
+    ch.width, ch.height = 148 * mm, 44 * mm
+    valores = [float(a["saldo_liquido_acumulado"]) / 1000.0 for a in serie_anos]
+    ch.data = [valores]
+    ch.categoryAxis.categoryNames = [a["rotulo"] for a in serie_anos]
+    ch.categoryAxis.labels.fontSize = 8
+    ch.valueAxis.labels.fontSize = 7.5
+    ch.valueAxis.labelTextFormat = lambda v: f"R$ {v:,.0f}k".replace(",", ".")
+    ch.bars[0].fillColor = ROXO_VIVO
+    ch.bars[0].strokeColor = None
+    for idx, v in enumerate(valores):
+        if idx in (2, 4):  # destaca Ano 3 e Ano 5
+            ch.bars[(0, idx)].fillColor = TEAL
+    d.add(ch)
+    d.add(String(
+        16 * mm, 58 * mm,
+        "Economia líquida acumulada em 5 anos (R$ mil) — destaque em verde para 3 e 5 anos",
+        fontSize=8, fillColor=CINZA,
+    ))
+    return d
+
+
+def gerar_pdf_questionario(
+    empresa: str,
+    responsavel: str,
+    pk: int,
+    estimativas: Dict[str, Any],
+    analise: Dict[str, Any] | None = None,
+    lacunas: list | None = None,
+) -> bytes:
+    """Gera o PDF oficial do Simulador IoT com todos os 9 itens obrigatórios (sem expor custo de IoT)."""
+    est = _estilos()
+    ctx = estimativas["contexto"]
+    econ = estimativas["economia_operacional"]
+    ener = estimativas["consumo_energetico"]
+    perd = estimativas["perdas_desperdicios"]
+    roi = estimativas["roi"]
+    pay = estimativas["payback"]
+    proj = estimativas["projecao"]
+    prod = estimativas["produtividade"]
+    nome_emp = empresa or "Sua Empresa"
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=30 * mm, bottomMargin=18 * mm,
+        title=f'"Bizu" AI — Simulação #{pk} — {nome_emp}', author='"Bizu" AI · Bzu Tech',
+    )
+    larg = A4[0] - 30 * mm
+    h = []
+
+    h.append(_p(f"Relatório de Simulação IoT #{pk} — {nome_emp}", est["titulo"]))
+    sub = (
+        f"Setor analisado: {ctx['setor_rotulo']} · Área: {ctx['area_m2']} m² · "
+        f"Porte: {ctx['porte_rotulo']} · Responsável: {responsavel or '—'}"
+    )
+    h.append(_p(sub, est["sub"]))
+    h.append(Spacer(1, 8))
+
+    # 4 KPIs principais
+    kpis = [
+        ("Economia operacional anual", econ["anual_fmt"]),
+        ("ROI referencial (12 meses)", roi["roi_12m_fmt"]),
+        ("Payback estimado", pay["fmt"]),
+        ("Saldo acumulado (5 anos)", proj["saldo_5_anos_fmt"]),
+    ]
+    cel = [[[_p(r, est["kpi_rot"]), _p(v, est["kpi_val"])] for r, v in kpis]]
+    tk = Table(cel, colWidths=[larg / 4] * 4)
+    tk.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#faf3fc")),
+        ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#e0b8ea")),
+        ("INNERGRID", (0, 0), (-1, -1), 0.6, colors.HexColor("#e0b8ea")),
+        ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    h.append(tk)
+
+    # 1. Dispositivos Bzu recomendados (sem preços de implementação)
+    h.append(_p("1. Dispositivos Bzu Tech recomendados para a operação", est["h2"]))
+    disp_rows = [["Código", "Dispositivo", "Qtd. mín.", "Variáveis monitoradas e justificativa"]]
+    for d in estimativas["dispositivos"]:
+        detalhe = f"Mede: {', '.join(d['mede'])}. " + (" ".join(d["motivos"]) if d["motivos"] else "")
+        disp_rows.append([d["codigo"], _p(d["nome"], est["corpo"]), f"{d['quantidade']} un.", _p(detalhe, est["corpo"])])
+    h.append(_tabela(disp_rows, [larg * 0.13, larg * 0.30, larg * 0.11, larg * 0.46]))
+
+    # 2 a 8. Tabela consolidada dos indicadores simulados
+    h.append(_p("2 a 8. Estimativas financeiras, energéticas e de produtividade", est["h2"]))
+    ind_rows = [
+        ["Indicador simulado", "Resultado estimado", "Base / Metodologia"],
+        ["2. Economia operacional potencial", f"{econ['mensal_fmt']}/mês · {econ['anual_fmt']}/ano",
+         "Soma de energia, redução de perdas e horas operacionais"],
+        ["3. Redução de consumo energético",
+         f"{ener['kwh_mes_fmt']} ({ener['reducao_pct_fmt']}) · {ener['economia_anual_fmt']}/ano",
+         _p(ener["origem"], est["pequeno"])],
+        ["4. Redução de perdas e desperdícios",
+         f"{perd['anual_fmt']}/ano (redução est. {perd['reducao_pct_fmt']})",
+         "Mitigação de desvios térmicos, portas abertas e falhas"],
+        ["5. ROI (Retorno sobre Investimento)",
+         f"{roi['roi_12m_fmt']} (12m) · {roi['roi_36m_fmt']} (36m)",
+         roi["formula"]],
+        ["6. Payback (Tempo de retorno)", pay["fmt"], pay["formula"]],
+        ["7. Economia líquida acumulada",
+         f"3 anos: {proj['saldo_3_anos_fmt']} · 5 anos: {proj['saldo_5_anos_fmt']}",
+         "Descontando custos recorrentes e benchmark inicial"],
+        ["8. Ganhos de produtividade",
+         f"{prod['horas_mes_fmt']} ({prod['horas_ano_fmt']}) · {prod['equivalente_anual_fmt']}/ano",
+         "Redução de rondas/inspeções manuais e tempo de diagnóstico"],
+    ]
+    ind_rows_fmt = [ind_rows[0]] + [
+        [_p(r[0], est["corpo"]), _p(r[1], est["corpo"]), r[2] if isinstance(r[2], Paragraph) else _p(r[2], est["pequeno"])]
+        for r in ind_rows[1:]
+    ]
+    h.append(_tabela(ind_rows_fmt, [larg * 0.32, larg * 0.34, larg * 0.34]))
+
+    if proj.get("serie_5_anos"):
+        h.append(Spacer(1, 8))
+        h.append(KeepTogether([_grafico_projecao_5_anos(proj["serie_5_anos"])]))
+
+    # 9. Melhorias operacionais identificadas
+    h.append(_p("9. Melhorias operacionais identificadas por tipo de monitoramento", est["h2"]))
+    for m in estimativas["melhorias"]:
+        h.append(Paragraph(
+            f"<b>{escape(m['monitoramento'])} — {escape(m['titulo'])}:</b> {escape(m['descricao'])}",
+            est["corpo"],
+        ))
+        h.append(Spacer(1, 4))
+
+    if analise and analise.get("resumo"):
+        h.append(_p('Parecer complementar da "Bizu" AI', est["h2"]))
+        h.append(_p(analise["resumo"], est["corpo"]))
+
+    if lacunas:
+        h.append(_p("Pontos técnicos de atenção", est["h2"]))
+        for lac in lacunas:
+            h.append(_p(f"• {lac}", est["corpo"]))
+
+    # Aviso comercial obrigatório (48h úteis — O que NÃO deve ser simulado)
+    h.append(Spacer(1, 8))
+    aviso_tbl = Table([[Paragraph(
+        f"<b>Proposta Comercial Personalizada (retorno em até 48h úteis):</b> {escape(estimativas['aviso_comercial'])}",
+        est["corpo"],
+    )]], colWidths=[larg])
+    aviso_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f3e6f8")),
+        ("BOX", (0, 0), (-1, -1), 0.8, ROXO_VIVO),
+        ("TOPPADDING", (0, 0), (-1, -1), 9), ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+    ]))
+    h.append(KeepTogether([aviso_tbl]))
+
+    # Bases públicas e metodologia
+    h.append(_p("Metodologia e bases públicas de referência", est["h2"]))
+    for f in estimativas["fontes_publicas"]:
+        h.append(Paragraph(f"<b>{escape(f['sigla'])}:</b> {escape(f['nome'])} — {escape(f['uso'])}", est["pequeno"]))
+        h.append(Spacer(1, 2))
 
     doc.build(h, onFirstPage=_cabecalho_rodape, onLaterPages=_cabecalho_rodape)
     return buffer.getvalue()

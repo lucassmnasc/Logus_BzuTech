@@ -70,8 +70,23 @@ const PERGUNTAS = {
     opcoes: [['sim', 'Sim'], ['nao', 'Não']],
   },
   'uso-iot': {
-    bloco: 'perfil', numero: '4.1', tipo: 'unica',
+    bloco: 'perfil', numero: '4.1', tipo: 'multipla',
     titulo: 'Como você utiliza o monitoramento por IoT em sua operação?',
+    opcoes: [
+      ['maquinas', 'Monitoramento de máquinas e equipamentos – Acompanhamento do funcionamento, desempenho e possíveis falhas dos equipamentos'],
+      ['processos', 'Monitoramento de processos operacionais – Acompanhamento de etapas e atividades da operação em tempo real'],
+      ['temperatura-ambiente', 'Monitoramento de temperatura e condições ambientais – Controle de temperatura, umidade, pressão e outras condições do ambiente'],
+      ['rastreamento', 'Rastreamento e localização de ativos – Monitoramento da localização e movimentação de máquinas, veículos, produtos ou outros ativos'],
+      ['consumo-recursos', 'Monitoramento de consumo de recursos – Acompanhamento do consumo de energia, água, combustível ou outros recursos.'],
+      ['manutencao-preditiva', 'Identificação de falhas e manutenção preditiva – Utilização de sensores para identificar anomalias e antecipar possíveis falhas'],
+      ['seguranca', 'Monitoramento de segurança operacional – Acompanhamento de condições que possam representar riscos para pessoas, equipamentos ou instalações'],
+      ['integrado', 'Monitoramento integrado da operação – Acompanhamento de diferentes indicadores e processos por meio de uma plataforma centralizada'],
+    ],
+    outro: outro('Outro – Permite descrever uma aplicação diferente', 'Descreva a aplicação de IoT utilizada na sua operação'),
+  },
+  'acompanhamento-atual': {
+    bloco: 'perfil', numero: '4.1', tipo: 'unica',
+    titulo: 'Então, como você realiza o acompanhamento da sua operação atualmente?',
     opcoes: [
       ['frequente', 'Temos controle e acompanhamento frequente.'],
       ['periodico', 'Realizamos verificações periódicas, mas não continuamente.'],
@@ -84,13 +99,13 @@ const PERGUNTAS = {
   },
   porte: {
     bloco: 'perfil', numero: '5', tipo: 'unica',
-    titulo: 'Qual é o porte da empresa?',
-    instrucao: 'De acordo com a receita bruta anual. Classificação do BNDES.',
+    titulo: 'Qual é o porte da empresa? (de acordo com a sua receita bruta anual)',
+    notaRodape: '*Classificações de acordo com o BNDES (fonte: bnds.gov.br).',
     opcoes: [
-      ['micro', 'Microempresa (até R$ 360 mil/ano)'],
-      ['pequena', 'Pequena empresa (acima de R$ 360 mil até R$ 4,8 milhões/ano)'],
-      ['media', 'Média empresa (acima de R$ 4,8 milhões até R$ 300 milhões/ano)'],
-      ['grande', 'Grande empresa (acima de R$ 300 milhões/ano)'],
+      ['micro', 'Microempresa (Até R$ 360 mil/ano)'],
+      ['pequena', 'Pequena empresa (Acima de R$ 360 mil até R$ 4,8 milhões/ano)'],
+      ['media', 'Média empresa (Acima de R$ 4,8 milhões até R$ 300 milhões/ano)'],
+      ['grande', 'Grande empresa (Acima de R$ 300 milhões/ano)'],
     ],
   },
   unidades: {
@@ -493,6 +508,23 @@ function salvar() {
 }
 
 function carregar() {
+  const contEl = document.getElementById('continuar-simulacao-data');
+  if (contEl) {
+    try {
+      const pre = JSON.parse(contEl.textContent);
+      if (pre && Array.isArray(pre.historico) && pre.historico.length
+          && pre.historico.every((id) => PERGUNTAS[id]) && pre.respostas) {
+        estado = pre;
+        salvar();
+        // Limpa os parâmetros da URL para que um F5 normal mantenha o progresso atual
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+        return;
+      }
+    } catch (_) {}
+  }
+
   try {
     const salvo = JSON.parse(sessionStorage.getItem(CHAVE_ESTADO) || 'null');
     if (salvo && Array.isArray(salvo.historico) && salvo.historico.length
@@ -534,8 +566,9 @@ function proximaDe(id) {
   switch (id) {
     case 'segmento': return 'conhece-iot';
     case 'conhece-iot': return 'usa-iot';
-    case 'usa-iot': return valor === 'sim' ? 'uso-iot' : 'porte';
+    case 'usa-iot': return valor === 'sim' ? 'uso-iot' : 'acompanhamento-atual';
     case 'uso-iot': return 'porte';
+    case 'acompanhamento-atual': return 'porte';
     case 'porte': return 'unidades';
     case 'unidades': return 'horario';
     case 'horario': return 'setor';
@@ -662,16 +695,19 @@ function desenharEscolha(id, p) {
     }
     responder(id, { valor: novo });
     desenhar();
+    if (p.explicacao && p.explicacao.includes(novo)) {
+      abrirExplicacaoIoTNoBizuAI();
+    }
   };
 
   el.corpo.append(grupoOpcoes(opcoes, { multipla, marcados, aoClicar, rotulo: p.titulo }));
 
-  if (p.outro && marcados.includes(p.outro.valor)) {
-    el.corpo.append(campoOutro(p.outro, resposta(id).outro, (texto) => responder(id, { outro: texto })));
+  if (p.notaRodape) {
+    el.corpo.append(criar('p', 'nota-rodape', p.notaRodape));
   }
 
-  if (p.explicacao && p.explicacao.includes(resposta(id).valor)) {
-    el.corpo.append(explicacaoIoT());
+  if (p.outro && marcados.includes(p.outro.valor)) {
+    el.corpo.append(campoOutro(p.outro, resposta(id).outro, (texto) => responder(id, { outro: texto })));
   }
 }
 
@@ -754,20 +790,43 @@ function desenharNumero(id, p) {
   el.corpo.append(caixa);
 }
 
-function explicacaoIoT() {
-  const caixa = criar('aside', 'explicacao');
-  caixa.append(
-    criar('h2', '', 'O que é IoT?'),
-    criar('p', '', 'IoT, ou Internet das Coisas, é uma tecnologia que conecta sensores e dispositivos à internet para coletar e transmitir informações sobre o funcionamento de ambientes, equipamentos e processos em tempo real.'),
-    criar('p', '', 'Com esses dados, sua empresa consegue acompanhar o que acontece na operação, identificar problemas, evitar desperdícios e tomar decisões mais inteligentes.'),
-    criar('h2', '', 'Como a Bzu Tech pode ajudar?'),
-    criar('p', '', 'A Bzu Tech fornece e conecta sensores capazes de monitorar diferentes variáveis, como temperatura, umidade, qualidade do ar, ruído e condições elétricas.'),
-    criar('p', '', 'Essas informações são transformadas em dados que ajudam sua empresa a acompanhar a operação, identificar oportunidades de melhoria e aumentar a eficiência.'),
-  );
-  const final = criar('p');
-  final.append('Na prática, isso significa ', criar('strong', '', 'transformar dados em decisões melhores'), '.');
-  caixa.append(final);
-  return caixa;
+const BLOCOS_EXPLICACAO_IOT = [
+  { tag: 'h4', partes: [{ texto: 'O que é IoT?' }] },
+  {
+    tag: 'p',
+    partes: [{ texto: 'IoT, ou Internet das Coisas, é uma tecnologia que conecta sensores e dispositivos à internet para coletar e transmitir informações sobre o funcionamento de ambientes, equipamentos e processos em tempo real.' }],
+  },
+  {
+    tag: 'p',
+    partes: [{ texto: 'Com esses dados, sua empresa consegue acompanhar o que acontece na operação, identificar problemas, evitar desperdícios e tomar decisões mais inteligentes.' }],
+  },
+  { tag: 'h4', partes: [{ texto: 'Como a Bzu Tech pode ajudar?' }] },
+  {
+    tag: 'p',
+    partes: [{ texto: 'A Bzu Tech fornece e conecta sensores capazes de monitorar diferentes variáveis, como temperatura, umidade, qualidade do ar, ruído e condições elétricas.' }],
+  },
+  {
+    tag: 'p',
+    partes: [{ texto: 'Essas informações são transformadas em dados que ajudam sua empresa a acompanhar a operação, identificar oportunidades de melhoria e aumentar a eficiência.' }],
+  },
+  {
+    tag: 'p',
+    partes: [
+      { texto: 'Na prática, isso significa ' },
+      { texto: 'transformar dados em decisões melhores', forte: true },
+      { texto: '.' },
+    ],
+  },
+];
+
+function abrirExplicacaoIoTNoBizuAI() {
+  if (window.BizuAI && typeof window.BizuAI.abrirComMensagemDigitada === 'function') {
+    window.BizuAI.abrirComMensagemDigitada(BLOCOS_EXPLICACAO_IOT, { idUnico: 'explicacao-iot' });
+  } else {
+    window.dispatchEvent(new CustomEvent('bizu:explicar-iot', {
+      detail: { blocos: BLOCOS_EXPLICACAO_IOT, idUnico: 'explicacao-iot' },
+    }));
+  }
 }
 
 function prepararPrioridade(p) {
@@ -869,8 +928,8 @@ async function finalizar() {
 
   try {
     const coleta = resposta('usa-iot').valor === 'sim'
-      ? COLETA_POR_USO[resposta('uso-iot').valor] || 'planilha-manual'
-      : 'nao-coletamos';
+      ? 'sensoriamento'
+      : COLETA_POR_USO[resposta('acompanhamento-atual').valor] || 'nao-coletamos';
     sessionStorage.setItem('bzu_coleta', coleta);
     sessionStorage.removeItem(CHAVE_ESTADO); // questionário concluído: a próxima visita começa do zero
   } catch (_) {}

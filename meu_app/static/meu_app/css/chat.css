@@ -427,6 +427,12 @@ kbd {
 
 .kpis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+.nota-comercial-painel {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.4;
+}
+
 .kpi {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(224, 159, 241, 0.16);
@@ -573,8 +579,79 @@ kbd {
 .bzu-chat-body .msg { max-width: 92%; }
 .bzu-chat-body .msg-bolha { padding: 10px 14px; font-size: 13.5px; }
 
+.bzu-chat-drawer.destaque-abrir {
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(187, 29, 212, 0.45);
+}
+
+.msg-explicacao .msg-bolha {
+  padding: 14px 16px;
+  border-color: rgba(224, 159, 241, 0.35);
+  background: rgba(97, 15, 110, 0.24);
+}
+
+.msg-explicacao h4 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--lilas-claro);
+  text-align: center;
+}
+
+.msg-explicacao h4:not(:first-child) {
+  margin-top: 14px;
+}
+
+.msg-explicacao p {
+  margin: 0 0 8px;
+  text-align: justify;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  -ms-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  line-height: 1.55;
+}
+
+.msg-explicacao p:last-child {
+  margin-bottom: 0;
+}
+
+.msg-explicacao .digitando-texto::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--lilas-claro);
+  animation: cursor-chat 0.7s steps(2, start) infinite;
+}
+
+@keyframes cursor-chat { to { opacity: 0; } }
+
 .bzu-chat-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
 .bzu-chat-chips .chip { font-size: 11.5px; padding: 5px 10px; }
+
+.bzu-chat-drawer.modo-explicacao .msg-boas-vindas,
+.bzu-chat-drawer.modo-explicacao .chat-form-widget {
+  display: none;
+}
+
+.bzu-continuar-barra {
+  padding: 12px 16px 16px;
+  border-top: 1px solid rgba(224, 159, 241, 0.2);
+  background: rgba(13, 17, 30, 0.98);
+}
+
+.bzu-continuar-barra[hidden] {
+  display: none;
+}
+
+.bzu-btn-continuar {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 700;
+}
 
 .chat-form-widget {
   align-items: flex-end;

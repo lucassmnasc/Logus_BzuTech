@@ -96,6 +96,37 @@ class ApiViewsTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIsNone(resp.json()["simulacao"])
 
+    def test_chat_pergunta_conceitual_iot_e_gemini(self):
+        from meu_app.services import chatbot
+
+        # Pergunta conceitual sobre IoT não deve despejar diagnóstico falso de autocentro/80 pontos
+        resp = self.client.post(
+            reverse("api_chat"),
+            data=json.dumps({"mensagem": "me explique sobre IoT"}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.json()
+        self.assertIsNone(dados["simulacao"])
+        self.assertIn("Internet das Coisas", dados["resposta"])
+        self.assertNotIn("Autocentros", dados["resposta"])
+
+        # Com Gemini ativo, retorna modo_ia = "gemini" adaptando-se à pergunta
+        falso_cliente = SimpleNamespace(
+            models=SimpleNamespace(
+                generate_content=lambda **kw: SimpleNamespace(text="IoT conecta sensores Bzu Tech em tempo real.")
+            )
+        )
+        with mock.patch.object(chatbot, "_cliente_gemini", return_value=falso_cliente):
+            resp_gem = self.client.post(
+                reverse("api_chat"),
+                data=json.dumps({"mensagem": "Como o EP111 funciona em câmaras frias?"}),
+                content_type="application/json",
+            )
+        self.assertEqual(resp_gem.status_code, 200)
+        self.assertEqual(resp_gem.json()["modo_ia"], "gemini")
+        self.assertIn("sensores Bzu Tech", resp_gem.json()["resposta"])
+
     def test_relatorio_pdf(self):
         resp = self.client.post(
             reverse("relatorio_pdf"),
@@ -201,6 +232,33 @@ class LoginViewTests(TestCase):
         self.assertContains(response, "Maria Silva")
         self.assertContains(response, "maria@bzu.com")
         self.assertContains(response, "Sair")
+        self.assertContains(response, "Suas Simulações")
+        self.assertContains(response, "Você ainda não realizou simulações")
+        self.assertContains(response, "Iniciar uma Simulação")
+
+    def test_perfil_lista_simulacoes_com_links_resultado_e_pdf(self):
+        from meu_app.models import Simulacao
+        from meu_app.services.calculos import calcular_base
+
+        user = get_user_model().objects.create_user(
+            username="ana", first_name="Ana", email="ana@bzu.com", password="SenhaForte123!"
+        )
+        self.client.force_login(user)
+        campos = _campos()
+        base = calcular_base(campos)
+        sim = Simulacao.objects.create(
+            usuario=user,
+            respostas={**campos, "conta_energia_mensal": None},
+            resultado={"base": base, "analise": None},
+            status=Simulacao.PRONTA,
+        )
+
+        resp = self.client.get(reverse("perfil"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, f"Simulação #{sim.pk}")
+        self.assertContains(resp, reverse("resultado", args=[sim.pk]))
+        self.assertContains(resp, reverse("relatorio_simulacao_pdf", args=[sim.pk]))
+        self.assertNotContains(resp, "Você ainda não realizou simulações")
 
     def test_sair_desautentica_usuario(self):
         user = get_user_model().objects.create_user(
@@ -299,6 +357,7 @@ class RecomendacaoDispositivosTests(TestCase):
         "segmento": {"valor": ["alimentacao-cadeia-fria"]},
         "conhece-iot": {"valor": "sim"},
         "usa-iot": {"valor": "nao"},
+        "acompanhamento-atual": {"valor": "manual"},
         "porte": {"valor": "media"},
         "unidades": {"valor": "1"},
         "horario": {"dias": "seg-dom", "horario": "continuo"},
@@ -397,6 +456,35 @@ class ApiQuestionarioTests(TestCase):
     def test_exige_login(self):
         resp = self.client.post(reverse("api_questionario"), data="{}", content_type="application/json")
         self.assertEqual(resp.status_code, 401)
+
+    def test_ramificacao_usa_iot_sim_e_nao(self):
+        from meu_app.services.questionario import RespostaInvalida, validar_questionario
+
+        # Caso 1: usa-iot = "sim" com as novas alternativas + outro
+        respostas_sim = {
+            **RecomendacaoDispositivosTests.BASE,
+            "usa-iot": {"valor": "sim"},
+            "uso-iot": {"valor": ["maquinas", "manutencao-preditiva", "outro"], "outro": "Telemetria de empilhadeiras"},
+            "setor": {"valor": ["portas"]},
+            "portas-estruturas": {"valor": ["janelas"]},
+            "portas-motivo": {"valor": "tempo"},
+        }
+        respostas_sim.pop("acompanhamento-atual", None)
+        validado_sim = validar_questionario(respostas_sim, "portas")
+        self.assertTrue(validado_sim["usa_iot"])
+        self.assertEqual(validado_sim["uso_iot"], "maquinas,manutencao-preditiva,outro")
+        self.assertEqual(validado_sim["uso_iot_outro"], "Telemetria de empilhadeiras")
+
+        # Caso 2: usa-iot = "nao" sem acompanhamento-atual deve falhar
+        respostas_sem_acomp = {
+            **RecomendacaoDispositivosTests.BASE,
+            "setor": {"valor": ["portas"]},
+            "portas-estruturas": {"valor": ["janelas"]},
+            "portas-motivo": {"valor": "tempo"},
+        }
+        respostas_sem_acomp.pop("acompanhamento-atual")
+        with self.assertRaises(RespostaInvalida):
+            validar_questionario(respostas_sem_acomp, "portas")
 
 
 # ------------------------------------------------------------------ motor da simulação
@@ -547,14 +635,22 @@ class FluxoSimulacaoTests(TestCase):
         dados = self.enviar_questionario()
         self.assertContains(self.client.get(dados["url_resultado"]), 'id="aguardando"')  # pendente
 
-        with override_settings(ANTHROPIC_API_KEY=""):  # sem chave: a IA falha
+        with override_settings(ANTHROPIC_API_KEY=""):  # sem chave: a IA falha, mas o dashboard completo funciona
             self.assertEqual(self.executar(dados).json()["status"], Simulacao.ERRO)
 
         pagina = self.client.get(dados["url_resultado"])
-        self.assertContains(pagina, "A análise da Bizu AI não ficou pronta")
         self.assertContains(pagina, "EP121")
-        self.assertContains(pagina, "ESTIMATIVA")
+        self.assertContains(pagina, "Economia líquida acumulada")
+        self.assertContains(pagina, "48 horas úteis")
+        self.assertContains(pagina, "Falar com Comercial")
+        self.assertNotContains(pagina, "Investimento estimado")
         self.assertEqual(Simulacao.objects.get().resultado["base"]["custo_base"], 0)
+
+        # Download do relatório em PDF da simulação
+        pdf_resp = self.client.get(reverse("relatorio_simulacao_pdf", args=[dados["simulacao_id"]]))
+        self.assertEqual(pdf_resp.status_code, 200)
+        self.assertEqual(pdf_resp["Content-Type"], "application/pdf")
+        self.assertTrue(pdf_resp.content.startswith(b"%PDF"))
 
     def test_ia_ok(self):
         from meu_app.services import ia
@@ -589,3 +685,36 @@ class FluxoSimulacaoTests(TestCase):
         dados = self.enviar_questionario()
         resp = self.client.get(reverse("configurar"))
         self.assertRedirects(resp, dados["url_resultado"], fetch_redirect_response=False)
+
+    def test_multiplos_setores_permitem_continuar_simulando_outras_opcoes(self):
+        respostas = {
+            **RecomendacaoDispositivosTests.BASE,
+            "setor": {"valor": ["energia", "ar", "temperatura"]},
+            "ar-variaveis": {"valor": ["eco2"]},
+            "ar-ambientes": {"valor": ["trabalho"]},
+            "ar-finalidade": {"valor": "melhorar"},
+        }
+        resp = self.client.post(
+            reverse("api_questionario"),
+            data=json.dumps({"respostas": respostas, "setor_analisado": "ar"}),
+            content_type="application/json",
+        )
+        self.assertEqual(resp.status_code, 201)
+        dados = resp.json()
+        with override_settings(ANTHROPIC_API_KEY=""):
+            self.executar(dados)
+
+        pagina = self.client.get(dados["url_resultado"])
+        self.assertEqual(pagina.status_code, 200)
+        # Rodapé mantém apenas Refazer simulação (sem "Tirar dúvidas com a \"Bizu\" AI")
+        self.assertNotContains(pagina, 'Tirar dúvidas com a "Bizu" AI')
+        # Exibe os demais setores marcados na P8 para simular em sequência
+        self.assertContains(pagina, "Continue simulando as outras opções que você marcou")
+        self.assertContains(pagina, f"continuar={dados['simulacao_id']}&amp;setor=energia")
+        self.assertContains(pagina, f"continuar={dados['simulacao_id']}&amp;setor=temperatura")
+
+        # Ao clicar para continuar em "energia", pré-carrega os dados e posiciona na P9 ("funcionarios")
+        cont = self.client.get(f"{reverse('questionario')}?continuar={dados['simulacao_id']}&setor=energia")
+        self.assertEqual(cont.status_code, 200)
+        self.assertContains(cont, "continuar-simulacao-data")
+        self.assertContains(cont, "Consumo e qualidade de energia elétrica")

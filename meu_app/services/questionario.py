@@ -21,7 +21,11 @@ PERGUNTAS: Dict[str, tuple] = {
         "telecomunicacoes", "cidades-setor-publico", "educacao"}, "outro"),
     "conhece-iot": ("unica", {"sim", "nao", "ja-ouvi"}, None),
     "usa-iot": ("unica", {"sim", "nao"}, None),
-    "uso-iot": ("unica", {"frequente", "periodico", "manual", "sem-central", "ja-iot", "nenhum", "nao-sei"}, None),
+    "uso-iot": ("multipla", {
+        "maquinas", "processos", "temperatura-ambiente", "rastreamento",
+        "consumo-recursos", "manutencao-preditiva", "seguranca", "integrado"}, "outro"),
+    "acompanhamento-atual": ("unica", {
+        "frequente", "periodico", "manual", "sem-central", "ja-iot", "nenhum", "nao-sei"}, None),
     "porte": ("unica", {"micro", "pequena", "media", "grande"}, None),
     "unidades": ("unica", {"1", "2-5", "6-10", "11-20", "21-50", "51-100", "101-500", "500+"}, None),
     "setor": ("multipla", {
@@ -167,6 +171,8 @@ def validar_questionario(respostas: Any, setor_analisado: Any) -> Dict[str, Any]
     usa_iot = limpo["usa-iot"]["valor"] == "sim"
     if usa_iot:
         limpo["uso-iot"] = _validar("uso-iot", respostas.get("uso-iot"))
+    else:
+        limpo["acompanhamento-atual"] = _validar("acompanhamento-atual", respostas.get("acompanhamento-atual"))
 
     setores: List[str] = limpo["setor"]["valor"]
     if "nao-sei" in setores:
@@ -192,7 +198,9 @@ def validar_questionario(respostas: Any, setor_analisado: Any) -> Dict[str, Any]
         "segmento_outro": limpo["segmento"].get("outro", ""),
         "conhece_iot": limpo["conhece-iot"]["valor"],
         "usa_iot": usa_iot,
-        "uso_iot": limpo.get("uso-iot", {}).get("valor", ""),
+        "uso_iot": ",".join(limpo.get("uso-iot", {}).get("valor", []))[:255],
+        "uso_iot_outro": limpo.get("uso-iot", {}).get("outro", ""),
+        "acompanhamento_atual": limpo.get("acompanhamento-atual", {}).get("valor", ""),
         "porte": limpo["porte"]["valor"],
         "unidades": limpo["unidades"]["valor"],
         "dias_operacao": limpo["horario"]["dias"],

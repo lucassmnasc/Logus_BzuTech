@@ -1,107 +1,230 @@
 {% extends 'meu_app/base.html' %}
 {% load static %}
-{% block title %}Bzu Tech | Resultado da simulação{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/configurar.css' %}?v=2">{% endblock %}
+{% block title %}Bzu Tech | Resultado da Simulação #{{ simulacao.pk }}{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/configurar.css' %}?v=7">{% endblock %}
 
 {% block content %}
 <div class="container resultado">
-  <section class="cabecalho">
-    <h1 class="titulo">Resultado da sua <span class="grad">Simulação</span><span class="ponto">.</span></h1>
+  <section class="cabecalho animar-entrada">
+    <div class="cabecalho-badges">
+      <span class="badge-setor">Simulação #{{ simulacao.pk }}</span>
+      {% if estimativas %}
+      <span class="badge-setor badge-setor--teal">{{ estimativas.contexto.setor_rotulo }}</span>
+      <span class="badge-setor">{{ estimativas.contexto.area_m2 }} m² monitorados</span>
+      {% endif %}
+    </div>
+    <h1 class="titulo">
+      Diagnóstico IoT{% if empresa_nome %} — <span class="grad">{{ empresa_nome }}</span>{% else %} da sua <span class="grad">Operação</span>{% endif %}<span class="ponto">.</span>
+    </h1>
     <p class="subtitulo">
-      Estimativa gerada a partir das suas respostas, do catálogo de dispositivos Bzu
-      e de uma pesquisa de preços atuais feita pela Bizu AI.
+      Estimativas calculadas a partir das respostas do questionário, fundamentadas nos protocolos
+      <strong>IPMVP (EVO)</strong>, <strong>U.S. DOE (EMIS)</strong>, <strong>ANEEL</strong>, <strong>EPE</strong>, <strong>IBGE</strong> e <strong>INMET</strong>.
     </p>
+
+    {% if not aguardando and base and estimativas %}
+    <div class="acoes-topo">
+      <a class="btn-comercial-hero"
+         href="https://wa.me/5581992259287?text={{ 'Olá! Concluí a Simulação #'|urlencode }}{{ simulacao.pk }}{% if empresa_nome %}{{ ' da empresa '|urlencode }}{{ empresa_nome|urlencode }}{% endif %}{{ ' no Simulador Bzu e gostaria de receber a proposta comercial.'|urlencode }}"
+         target="_blank" rel="noopener noreferrer">
+        Falar com Comercial "Bizu"
+      </a>
+      <a class="btn btn-primary btn-pdf-topo" href="{% url 'relatorio_simulacao_pdf' simulacao.pk %}">
+        ⬇ Baixar relatório em PDF
+      </a>
+    </div>
+    {% endif %}
   </section>
 
   {% if aguardando %}
-  {# Carregando: configurar.js chama a API, que roda as regras e a IA, e recarrega a página. #}
-  <section class="painel glass carregando-resultado" id="aguardando"
+  <section class="painel glass carregando-resultado animar-entrada" id="aguardando"
            data-api="{% url 'api_executar_simulacao' simulacao.pk %}">
     {% csrf_token %}
     <span class="spinner" aria-hidden="true"></span>
     <div>
       <h2 role="status" id="status-simulacao">Analisando sua operação…</h2>
-      <p>A Bizu AI está conferindo o cálculo e pesquisando preços e tendências atuais. Isso pode levar até 1 minuto.</p>
+      <p>A "Bizu" AI está cruzando suas respostas com o portfólio Bzu Tech e as bases públicas de referência. Isso pode levar alguns instantes.</p>
       <p class="erro-carregando" id="erro-carregando" hidden></p>
       <button class="btn btn-outline" id="tentar-novamente" type="button" hidden>Tentar novamente</button>
     </div>
   </section>
 
-  {% elif not base %}
-  <section class="painel glass aviso aviso-erro" role="alert">
+  {% elif not base or not estimativas %}
+  <section class="painel glass aviso aviso-erro animar-entrada" role="alert">
     <h2>Não foi possível gerar o resultado.</h2>
     <p>Tivemos um problema ao calcular sua simulação. Suas respostas foram salvas; tente refazer a simulação em alguns minutos.</p>
     <a class="btn btn-outline" href="{% url 'questionario' %}">Refazer simulação</a>
   </section>
 
   {% else %}
-    {% if simulacao.status == 'erro' %}
-    <section class="aviso aviso-erro" role="alert">
-      <strong>A análise da Bizu AI não ficou pronta.</strong>
-      Abaixo está o cálculo feito pelas regras do simulador. Tente refazer a simulação mais tarde para receber a análise completa.
-    </section>
-    {% endif %}
 
-    {# ------------------------------------------------ custo #}
-    <section class="painel glass custo" aria-labelledby="titulo-custo">
-      <div class="painel-topo">
-        <h2 id="titulo-custo">Investimento estimado</h2>
-        <span class="badge">ESTIMATIVA</span>
+    {# ===================== 4 KPIs PRINCIPAIS ===================== #}
+    <section class="kpis-resultado animar-entrada" aria-label="Indicadores principais">
+      <article class="kpi-card glass">
+        <span class="kpi-eyebrow">Potencial de economia operacional</span>
+        <strong class="kpi-numero">{{ estimativas.economia_operacional.anual_fmt }}<small>/ano</small></strong>
+        <span class="kpi-detalhe">{{ estimativas.economia_operacional.mensal_fmt }} por mês</span>
+      </article>
+
+      <article class="kpi-card glass">
+        <span class="kpi-eyebrow">ROI referencial estimado</span>
+        <strong class="kpi-numero">{{ estimativas.roi.roi_12m_fmt }}</strong>
+        <span class="kpi-detalhe">Em 12 meses · {{ estimativas.roi.roi_36m_fmt }} em 36 meses</span>
+      </article>
+
+      <article class="kpi-card glass">
+        <span class="kpi-eyebrow">Payback estimado</span>
+        <strong class="kpi-numero">{{ estimativas.payback.fmt }}</strong>
+        <span class="kpi-detalhe">Tempo estimado de retorno</span>
+      </article>
+
+      <article class="kpi-card glass">
+        <span class="kpi-eyebrow">Ganhos de produtividade</span>
+        <strong class="kpi-numero">{{ estimativas.produtividade.horas_mes_fmt }}</strong>
+        <span class="kpi-detalhe">{{ estimativas.produtividade.horas_ano_fmt }} liberadas de rondas manuais</span>
+      </article>
+    </section>
+
+    {# ===================== DASHBOARDS & GRÁFICOS ===================== #}
+    <section class="dash-grid animar-entrada" aria-label="Gráficos e projeções">
+      {# Gráfico 1: Projeção acumulada de 3 e 5 anos (Item 7) #}
+      <article class="painel glass dash-card">
+        <div class="painel-topo">
+          <div>
+            <span class="secao-tag">PROJEÇÃO DE 3 E 5 ANOS</span>
+            <h2>Economia líquida acumulada</h2>
+          </div>
+          <span class="badge">IPMVP / DOE</span>
+        </div>
+        <p class="dash-desc">
+          Projeção de benefícios financeiros líquidos ao longo de 5 anos, já descontando custos recorrentes referenciais.
+        </p>
+
+        <div class="destaques-projecao">
+          <div class="destaque-ano">
+            <span>Acumulado em 3 anos</span>
+            <strong>{{ estimativas.projecao.saldo_3_anos_fmt }}</strong>
+          </div>
+          <div class="destaque-ano destaque-ano--5">
+            <span>Acumulado em 5 anos</span>
+            <strong>{{ estimativas.projecao.saldo_5_anos_fmt }}</strong>
+          </div>
+        </div>
+
+        <div class="grafico-barras-5a" role="img" aria-label="Gráfico de barras da economia acumulada do Ano 1 ao Ano 5">
+          {% for ponto in estimativas.projecao.serie_5_anos %}
+          <div class="col-barra {% if ponto.ano == 3 or ponto.ano == 5 %}col-barra--destaque{% endif %}">
+            <span class="col-valor">{{ ponto.saldo_liquido_formatado }}</span>
+            <div class="col-trilho">
+              <div class="col-preenchimento" style="--altura: {{ ponto.altura_pct }}%"></div>
+            </div>
+            <span class="col-rotulo">{{ ponto.rotulo }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </article>
+
+      {# Gráfico 2: Composição da Economia + Energia, Perdas, ROI e Payback (Itens 2, 3, 4, 5, 6, 8) #}
+      <article class="painel glass dash-card">
+        <div class="painel-topo">
+          <div>
+            <span class="secao-tag">COMPOSIÇÃO &amp; FÓRMULAS</span>
+            <h2>Fontes de ganho mensal</h2>
+          </div>
+          <span class="badge">{{ estimativas.economia_operacional.mensal_fmt }}/mês</span>
+        </div>
+
+        <div class="barras-composicao">
+          {% for comp in estimativas.economia_operacional.composicao %}
+          <div class="comp-item">
+            <div class="comp-topo">
+              <span>{{ comp.nome }}</span>
+              <strong>{{ comp.mensal_fmt }}/mês ({{ comp.pct }}%)</strong>
+            </div>
+            <div class="comp-trilho"><span style="--largura: {{ comp.pct }}%"></span></div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="metricas-detalhe">
+          <div class="metrica-box">
+            <small>Consumo energético evitado (ANEEL/EPE)</small>
+            <strong>{{ estimativas.consumo_energetico.kwh_mes_fmt }} ({{ estimativas.consumo_energetico.reducao_pct_fmt }})</strong>
+            <span>{{ estimativas.consumo_energetico.economia_anual_fmt }}/ano · {{ estimativas.consumo_energetico.kwh_ano_fmt }}</span>
+          </div>
+          <div class="metrica-box">
+            <small>Perdas e desperdícios evitáveis</small>
+            <strong>{{ estimativas.perdas_desperdicios.anual_fmt }}/ano</strong>
+            <span>Redução estimada de {{ estimativas.perdas_desperdicios.reducao_pct_fmt }} nas perdas do setor</span>
+          </div>
+        </div>
+
+        <div class="formulas-box">
+          <div>
+            <code>{{ estimativas.roi.formula }}</code>
+            <small>ROI referencial: <strong>{{ estimativas.roi.roi_12m_fmt }}</strong></small>
+          </div>
+          <div>
+            <code>{{ estimativas.payback.formula }}</code>
+            <small>Retorno estimado: <strong>{{ estimativas.payback.fmt }}</strong></small>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    {# ===================== 1. DISPOSITIVOS BZU RECOMENDADOS ===================== #}
+    <section class="bloco animar-entrada" aria-labelledby="titulo-dispositivos">
+      <div class="bloco-cabecalho">
+        <span class="secao-tag">PRIORIDADE #1 · ARQUITETURA SUGERIDA</span>
+        <h2 id="titulo-dispositivos">Dispositivos Bzu Tech recomendados</h2>
+        <p class="bloco-sub">Dimensionados pelas suas respostas e pela cobertura da área informada ({{ estimativas.contexto.area_m2 }} m²), conectados à plataforma <strong>Bzu Cloud</strong>.</p>
       </div>
 
-      {% if analise %}
-        <p class="valor">R$ {{ analise.custo_estimado|floatformat:"2g" }}</p>
-        {% if analise.faixa_custo and analise.faixa_custo.0 != analise.faixa_custo.1 %}
-        <p class="faixa">Faixa provável: R$ {{ analise.faixa_custo.0|floatformat:"2g" }} a R$ {{ analise.faixa_custo.1|floatformat:"2g" }}</p>
-        {% endif %}
-        {% if analise.justificativa_custo %}<p class="nota">{{ analise.justificativa_custo }}</p>{% endif %}
-      {% else %}
-        <p class="valor">R$ {{ base.custo_base|floatformat:"2g" }}</p>
-      {% endif %}
-
-      <div class="linha"><span>Custo base (regras)</span><hr><b>R$ {{ base.custo_base|floatformat:"2g" }}</b></div>
-      {% if base.area_m2 %}<div class="linha"><span>Área informada</span><hr><b>{{ base.area_m2 }} m²</b></div>{% endif %}
-
-      {% if not base.precos_definidos %}
-      <p class="aviso aviso-info">
-        Os preços dos dispositivos ainda não foram cadastrados pela Bzu Tech, por isso o custo base aparece incompleto.
-        {% if analise and analise.custo_estimado %}O valor estimado acima vem da pesquisa de mercado da Bizu AI.{% endif %}
-      </p>
-      {% endif %}
-      <p class="rodape-custo">
-        Valores aproximados para apoiar a decisão. O orçamento final depende de visita técnica da Bzu Tech.
-      </p>
-    </section>
-
-    {# ------------------------------------------------ dispositivos #}
-    <section class="bloco" aria-labelledby="titulo-dispositivos">
-      <h2 id="titulo-dispositivos">Dispositivos recomendados</h2>
       <div class="cartoes">
-        {% for item in base.itens %}
+        {% for item in estimativas.dispositivos %}
         <article class="cartao glass">
-          <small>{{ item.codigo }}</small>
+          <div class="cartao-topo">
+            <small>{{ item.codigo }}</small>
+            <span class="cartao-qtd">{{ item.quantidade }} un. mín.</span>
+          </div>
           <h3>{{ item.nome }}</h3>
-          <p class="qtd">{{ item.quantidade }} un.{% if item.preco_definido %} × R$ {{ item.preco_unitario|floatformat:"2g" }} = <b>R$ {{ item.subtotal|floatformat:"2g" }}</b>{% else %} · preço a definir{% endif %}</p>
+          <div class="tags-mede">
+            {% for m in item.mede %}<span>{{ m }}</span>{% endfor %}
+          </div>
           <ul>{% for motivo in item.motivos %}<li>{{ motivo }}</li>{% endfor %}</ul>
-          <p class="regra">Como calculamos: {{ item.regra }}</p>
+          <p class="regra">Dimensionamento: {{ item.regra }}</p>
         </article>
         {% empty %}
-        <p>Nenhum dispositivo foi indicado para as respostas informadas.</p>
+        <p>Nenhum dispositivo padrão foi identificado automaticamente; o Comercial "Bizu" fará a indicação sob medida.</p>
         {% endfor %}
       </div>
 
       {% if analise.dispositivos_recomendados %}
-      <h3 class="subtitulo-bloco">Comentários da Bizu AI</h3>
+      <h3 class="subtitulo-bloco">Comentários técnicos da "Bizu" AI</h3>
       <ul class="lista">
         {% for d in analise.dispositivos_recomendados %}<li><b>{{ d.nome }}</b>{% if d.motivo %}: {{ d.motivo }}{% endif %}</li>{% endfor %}
       </ul>
       {% endif %}
     </section>
 
-    {# ------------------------------------------------ riscos #}
+    {# ===================== 9. MELHORIAS POR TIPO DE MONITORAMENTO ===================== #}
+    <section class="bloco animar-entrada" aria-labelledby="titulo-melhorias">
+      <span class="secao-tag">ALÉM DO RETORNO FINANCEIRO</span>
+      <h2 id="titulo-melhorias">Melhorias operacionais identificadas por monitoramento</h2>
+      <div class="melhorias-grid">
+        {% for m in estimativas.melhorias %}
+        <article class="melhoria-card glass">
+          <small>{{ m.monitoramento }}</small>
+          <h3>{{ m.titulo }}</h3>
+          <p>{{ m.descricao }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    {# ===================== RISCOS / LACUNAS & RESUMO IA ===================== #}
     {% if analise.riscos or base.lacunas %}
-    <section class="bloco" aria-labelledby="titulo-riscos">
-      <h2 id="titulo-riscos">Riscos e pontos de atenção</h2>
+    <section class="bloco animar-entrada" aria-labelledby="titulo-riscos">
+      <h2 id="titulo-riscos">Pontos técnicos de atenção</h2>
       <ul class="lista riscos">
         {% for r in analise.riscos %}<li>{{ r }}</li>{% endfor %}
         {% for l in base.lacunas %}<li>{{ l }}</li>{% endfor %}
@@ -109,30 +232,98 @@
     </section>
     {% endif %}
 
-    {# ------------------------------------------------ resumo #}
     {% if analise.resumo %}
-    <section class="resumo glass" aria-labelledby="titulo-resumo">
-      <h2 id="titulo-resumo">Resumo</h2>
+    <section class="resumo glass animar-entrada" aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo">Parecer da "Bizu" AI</h2>
       <p class="texto-resumo">{{ analise.resumo|linebreaksbr }}</p>
     </section>
     {% endif %}
 
-    {# ------------------------------------------------ fontes #}
-    {% if analise.fontes %}
-    <section class="bloco" aria-labelledby="titulo-fontes">
-      <h2 id="titulo-fontes">Fontes consultadas</h2>
+    {# ===================== AVISO COMERCIAL 48H ÚTEIS (REGRA DO PDF) ===================== #}
+    <section class="painel glass banner-comercial animar-entrada" aria-labelledby="titulo-comercial">
+      <div class="banner-comercial__conteudo">
+        <span class="secao-tag">PRÓXIMO PASSO · ORÇAMENTO DE IMPLEMENTAÇÃO</span>
+        <h2 id="titulo-comercial">Seu resultado foi enviado ao Comercial da "Bizu"!</h2>
+        <p>
+          Para garantir precisão técnica, o <strong>investimento de implementação em IoT</strong> (sensores, gateways,
+          instalação, conectividade, integração e serviços) é orçado sob medida para a sua planta.
+          Nossa equipe comercial recebeu seu diagnóstico e entrará em contato em <strong>até 48 horas úteis</strong>.
+        </p>
+      </div>
+      <div class="banner-comercial__acoes">
+        <a class="btn-comercial-hero"
+           href="https://wa.me/5581992259287?text={{ 'Olá! Concluí a Simulação #'|urlencode }}{{ simulacao.pk }}{% if empresa_nome %}{{ ' da empresa '|urlencode }}{{ empresa_nome|urlencode }}{% endif %}{{ ' no Simulador Bzu e gostaria de falar sobre a proposta comercial.'|urlencode }}"
+           target="_blank" rel="noopener noreferrer">
+          Falar com Comercial "Bizu" agora
+        </a>
+        <a class="btn btn-primary" href="{% url 'relatorio_simulacao_pdf' simulacao.pk %}">
+          ⬇ Baixar relatório em PDF
+        </a>
+      </div>
+    </section>
+
+    {# ===================== BASES PÚBLICAS & METODOLOGIA ===================== #}
+    <section class="bloco animar-entrada" aria-labelledby="titulo-fontes">
+      <span class="secao-tag">TRANSPARÊNCIA TÉCNICA</span>
+      <h2 id="titulo-fontes">Metodologia e bases públicas de referência</h2>
+      <div class="fontes-grid">
+        {% for f in estimativas.fontes_publicas %}
+        <a class="fonte-card glass" href="{{ f.url }}" target="_blank" rel="noopener noreferrer">
+          <strong>{{ f.sigla }}</strong>
+          <span>{{ f.nome }}</span>
+          <p>{{ f.uso }}</p>
+        </a>
+        {% endfor %}
+      </div>
+      {% if analise.fontes %}
       <ul class="lista fontes">
         {% for f in analise.fontes %}<li><a href="{{ f.url }}" target="_blank" rel="noopener noreferrer">{{ f.titulo }}</a></li>{% endfor %}
       </ul>
+      {% endif %}
+    </section>
+
+    {# ===================== OUTROS SETORES SELECIONADOS NA PERGUNTA 8 ===================== #}
+    {% if outros_setores_pendentes or outros_setores_concluidos %}
+    <section class="painel glass outros-setores animar-entrada" aria-labelledby="titulo-outros-setores">
+      <div class="outros-setores__topo">
+        <span class="secao-tag">MÚLTIPLOS SETORES SELECIONADOS</span>
+        <h2 id="titulo-outros-setores">Continue simulando as outras opções que você marcou</h2>
+        <p>
+          Você selecionou mais de uma operação no questionário. Simule as demais seções agora sem precisar
+          preencher novamente os dados de perfil e horário da empresa:
+        </p>
+      </div>
+
+      {% if outros_setores_pendentes %}
+      <div class="outros-setores__lista">
+        {% for item in outros_setores_pendentes %}
+        <a class="setor-proximo-card" href="{% url 'questionario' %}?continuar={{ simulacao.pk }}&amp;setor={{ item.codigo }}">
+          <div>
+            <small>Pendente de simulação</small>
+            <strong>{{ item.rotulo }}</strong>
+          </div>
+          <span class="btn btn-primary btn-sm">Simular esta seção &gt;</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if outros_setores_concluidos %}
+      <div class="outros-setores__concluidos">
+        <span>Já simulados por você:</span>
+        {% for item in outros_setores_concluidos %}
+        <a class="chip-setor-pronto" href="{% url 'resultado' item.simulacao_pk %}">✓ {{ item.rotulo }} (ver resultado)</a>
+        {% endfor %}
+      </div>
+      {% endif %}
     </section>
     {% endif %}
 
-    <div class="acoes">
+    <div class="acoes animar-entrada">
       <a class="btn btn-outline" href="{% url 'questionario' %}">Refazer simulação</a>
-      <a class="btn btn-primary" href="{% url 'chat' %}">Tirar dúvidas com a Bizu AI</a>
     </div>
   {% endif %}
 </div>
 {% endblock %}
 
-{% block js %}<script src="{% static 'meu_app/js/configurar.js' %}?v=2"></script>{% endblock %}
+{% block js %}<script src="{% static 'meu_app/js/configurar.js' %}?v=6"></script>{% endblock %}

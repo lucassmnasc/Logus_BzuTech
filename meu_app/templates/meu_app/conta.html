@@ -10,9 +10,16 @@
 {% block content %}
 <section class="perfil-container">
   <div class="perfil-card glass auth-card auth-card--conta">
-    <p class="perfil-eyebrow">SUA CONTA</p>
-    <h1>Criar conta</h1>
-    <p class="perfil-intro">Preencha seus dados para começar.</p>
+    <p class="perfil-eyebrow">PERGUNTA 1 · SUA CONTA</p>
+    <h1>Crie o seu Login!</h1>
+    <p class="perfil-intro">
+      Esse Login serve para garantir a privacidade das suas informações e para que você possa
+      revisitar o resultado da sua simulação.
+    </p>
+    <div class="aviso-tempo" role="note">
+      <span class="aviso-tempo__icone" aria-hidden="true">⏱</span>
+      <span><strong>Tempo estimado:</strong> você leva cerca de <strong>3 a 5 minutos</strong> para realizar toda a simulação.</span>
+    </div>
 
     {% if erro %}<p class="auth-error" role="alert">{{ erro }}</p>{% endif %}
 

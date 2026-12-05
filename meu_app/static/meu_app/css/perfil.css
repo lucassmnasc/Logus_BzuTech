@@ -1,6 +1,8 @@
 .perfil-container {
-  width: min(760px, calc(100% - 40px));
-  margin: clamp(48px, 10vh, 100px) auto;
+  width: min(860px, calc(100% - 40px));
+  margin: clamp(48px, 8vh, 92px) auto;
+  display: grid;
+  gap: 28px;
 }
 
 .perfil-card {
@@ -74,6 +76,124 @@
   min-width: 120px;
   border: 0;
   cursor: pointer;
+}
+
+/* ---------------------------------------------------- Suas Simulações */
+
+.simulacoes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.simulacoes-topo h2 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 34px);
+}
+
+.simulacoes-lista {
+  display: grid;
+  gap: 16px;
+}
+
+.sim-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border: 1px solid rgba(224, 159, 241, 0.24);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.sim-item:hover {
+  border-color: #e09ff1;
+  transform: translateY(-2px);
+}
+
+.sim-item__info {
+  flex: 1 1 320px;
+  display: grid;
+  gap: 8px;
+}
+
+.sim-item__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sim-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(187, 29, 212, 0.22);
+  border: 1px solid rgba(224, 159, 241, 0.45);
+  color: #f3d9fa;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sim-data {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sim-item__info h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.sim-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sim-kpis strong {
+  color: #e09ff1;
+}
+
+.sim-item__acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sim-btn-pdf {
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  font-size: 14px;
+  border-radius: 35px;
+}
+
+.simulacoes-vazio {
+  padding: 36px 24px;
+  border: 1px dashed rgba(224, 159, 241, 0.35);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.simulacoes-vazio p {
+  margin: 0;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 @media (max-width: 480px) {

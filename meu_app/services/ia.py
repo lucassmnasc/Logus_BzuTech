@@ -24,7 +24,8 @@ TIMEOUT_SEGUNDOS = 120    # a busca na web pode levar de 10 a 60 s
 
 # Campos das respostas que vão para a IA (nada além disso sai do servidor).
 CAMPOS_ENVIADOS = [
-    "segmentos", "segmento_outro", "conhece_iot", "usa_iot", "uso_iot", "porte", "unidades",
+    "segmentos", "segmento_outro", "conhece_iot", "usa_iot", "uso_iot", "uso_iot_outro",
+    "acompanhamento_atual", "porte", "unidades",
     "dias_operacao", "horario_operacao", "horario_outro", "setores", "setor_outro", "situacoes",
     "situacao_outro", "setor_analisado", "funcionarios", "area_m2", "conta_energia_mensal", "diagnostico",
 ]

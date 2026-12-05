@@ -20,7 +20,7 @@ urlpatterns = [
     path("perfil/", views.perfil_page, name="perfil"),
     path("sair/", views.logout_page, name="logout"),
     path("carregando/", tela("carregando"), name="carregando"),
-    path("questionario/", login_required(tela("questionario"), login_url="login"), name="questionario"),
+    path("questionario/", views.questionario_page, name="questionario"),
     path("configurar/", views.configurar_page, name="configurar"),
     path("chat/", views.chat_page, name="chat"),
     path("relatorio/pdf/", views.relatorio_pdf, name="relatorio_pdf"),
@@ -29,6 +29,7 @@ urlpatterns = [
     path("api/chat/", views.api_chat, name="api_chat"),
     path("api/questionario/", views.api_questionario, name="api_questionario"),
     path("resultado/<int:pk>/", views.resultado_page, name="resultado"),
+    path("resultado/<int:pk>/pdf/", views.relatorio_simulacao_pdf, name="relatorio_simulacao_pdf"),
     path("api/simulacao/<int:pk>/executar/", views.api_executar_simulacao, name="api_executar_simulacao"),
     path("api/dispositivos/", views.api_dispositivos, name="api_dispositivos"),
 ]

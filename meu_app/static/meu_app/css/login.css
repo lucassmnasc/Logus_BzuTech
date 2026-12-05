@@ -2,6 +2,16 @@
   width: 100%;
 }
 
+.login-tempo {
+  margin: -6px 0 20px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(224, 159, 241, 0.32);
+  background: rgba(187, 29, 212, 0.12);
+  font-size: 13px;
+  color: #f3d9fa;
+}
+
 .auth-form {
   display: grid;
   gap: 10px;

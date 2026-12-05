@@ -20,6 +20,7 @@ from decimal import Decimal
 from typing import Any, Dict, List
 
 from ..models import Dispositivo
+from .estimativas import calcular_estimativas
 from .recomendacao import GATEWAY, recomendar_dispositivos
 
 CENTAVOS = Decimal("0.01")
@@ -72,6 +73,7 @@ def calcular_base(respostas: Dict[str, Any]) -> Dict[str, Any]:
 
     custo_base = sum((Decimal(str(i["subtotal"])) for i in itens), Decimal("0"))
     precos_definidos = bool(itens) and all(i["preco_definido"] for i in itens)
+    estimativas = calcular_estimativas(respostas, itens)
 
     return {
         "itens": itens,
@@ -79,6 +81,7 @@ def calcular_base(respostas: Dict[str, Any]) -> Dict[str, Any]:
         "precos_definidos": precos_definidos,
         "area_m2": area_m2,
         "lacunas": recomendacao["lacunas"],
+        "estimativas": estimativas,
     }
 
 

@@ -24,7 +24,9 @@ class RespostaQuestionario(models.Model):
     segmento_outro = models.CharField(max_length=150, blank=True)
     conhece_iot = models.CharField(max_length=20)
     usa_iot = models.BooleanField(default=False)
-    uso_iot = models.CharField(max_length=20, blank=True)
+    uso_iot = models.CharField(max_length=255, blank=True)
+    uso_iot_outro = models.CharField(max_length=150, blank=True)
+    acompanhamento_atual = models.CharField(max_length=30, blank=True)
     porte = models.CharField(max_length=20)
     unidades = models.CharField(max_length=20)
 

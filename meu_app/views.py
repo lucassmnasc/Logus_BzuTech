@@ -23,7 +23,8 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from .models import DadosConta, MensagemChat, RespostaQuestionario, Simulacao, SimulacaoLead
 from .services.catalog import FATOR_COLETA, MODOS_OPERACAO, SEGMENTOS, listar_dispositivos
 from .services.chatbot import responder_chat
-from .services.questionario import RespostaInvalida, validar_questionario
+from .services.estimativas import ROTULO_SETOR, calcular_estimativas
+from .services.questionario import PERGUNTAS_POR_SETOR, RespostaInvalida, validar_questionario
 from .services.recomendacao import recomendar_dispositivos
 from .services.roi_engine import analisar_operacao
 from .services.simulacao import executar_simulacao, reservar_para_execucao
@@ -162,13 +163,155 @@ def criar_conta_page(request: HttpRequest) -> HttpResponse:
 
 @login_required(login_url="login")
 def perfil_page(request: HttpRequest) -> HttpResponse:
-    return render(request, "meu_app/perfil.html", {"dados_conta": getattr(request.user, "dados_conta", None)})
+    from .services.estimativas import ROTULO_SETOR
+
+    simulacoes_qs = Simulacao.objects.filter(usuario=request.user).order_by("-criado_em")
+    historico_simulacoes = []
+    for sim in simulacoes_qs:
+        aguardando = sim.status in (Simulacao.PENDENTE, Simulacao.PROCESSANDO)
+        _, _, estimativas = (None, None, None) if aguardando else _garantir_estimativas(sim)
+        respostas = sim.respostas or {}
+        setor_cod = respostas.get("setor_analisado") or "energia"
+        historico_simulacoes.append(
+            {
+                "pk": sim.pk,
+                "criado_em": sim.criado_em,
+                "aguardando": aguardando,
+                "setor_rotulo": (
+                    estimativas["contexto"]["setor_rotulo"]
+                    if estimativas
+                    else ROTULO_SETOR.get(setor_cod, setor_cod)
+                ),
+                "area_m2": respostas.get("area_m2"),
+                "economia_anual_fmt": (
+                    estimativas["economia_operacional"]["anual_fmt"] if estimativas else None
+                ),
+                "payback_fmt": estimativas["payback"]["fmt"] if estimativas else None,
+                "roi_fmt": estimativas["roi"]["roi_12m_fmt"] if estimativas else None,
+            }
+        )
+    return render(
+        request,
+        "meu_app/perfil.html",
+        {
+            "dados_conta": getattr(request.user, "dados_conta", None),
+            "simulacoes": historico_simulacoes,
+        },
+    )
 
 
 @require_POST
 def logout_page(request: HttpRequest) -> HttpResponse:
     auth_logout(request)
     return redirect("home")
+
+
+SITUACAO_PARA_SETORES = {
+    "energia": ["energia", "maquinas"],
+    "desperdicio": ["temperatura", "maquinas"],
+    "temperatura": ["temperatura"],
+    "ar": ["ar", "gases"],
+    "falhas": ["maquinas"],
+    "ambientes": ["temperatura", "ar"],
+    "portas": ["portas"],
+    "informacao": ["maquinas", "energia"],
+    "condicoes": ["temperatura", "luminosidade"],
+    "outro": ["outras"],
+}
+
+
+def _setores_candidatos_questionario(respostas_campos: Dict[str, Any]) -> list[str]:
+    """Retorna a lista de setores selecionados na P8 ou sugeridos pela P8.1."""
+    setores = list(respostas_campos.get("setores") or [])
+    if "nao-sei" in setores:
+        pontos: Dict[str, float] = {}
+        for ordem, sit in enumerate(respostas_campos.get("situacoes") or []):
+            for peso, s in enumerate(SITUACAO_PARA_SETORES.get(sit, [])):
+                pontos[s] = pontos.get(s, 0.0) + 10 - peso - ordem * 0.01
+        return sorted(pontos, key=lambda k: pontos[k], reverse=True)[:3]
+    return [s for s in setores if s in PERGUNTAS_POR_SETOR]
+
+
+def _reconstruir_respostas_base(sim: Simulacao) -> Dict[str, Any]:
+    """Recupera o dicionário de respostas do front-end (Bloco 1, Bloco 2, P9 e P10) de uma simulação anterior."""
+    if sim.questionario and isinstance(sim.questionario.respostas, dict) and sim.questionario.respostas:
+        bruto = sim.questionario.respostas
+        chaves_comuns = (
+            "segmento", "conhece-iot", "usa-iot", "uso-iot", "acompanhamento-atual",
+            "porte", "unidades", "horario", "setor", "situacoes", "funcionarios", "area",
+        )
+        return {k: bruto[k] for k in chaves_comuns if k in bruto}
+
+    c = sim.respostas or {}
+    usa_iot = bool(c.get("usa_iot"))
+    resp: Dict[str, Any] = {
+        "segmento": {"valor": c.get("segmentos") or ["industria-manufatura"], "outro": c.get("segmento_outro") or ""},
+        "conhece-iot": {"valor": c.get("conhece_iot") or "sim"},
+        "usa-iot": {"valor": "sim" if usa_iot else "nao"},
+        "porte": {"valor": c.get("porte") or "pequena"},
+        "unidades": {"valor": c.get("unidades") or "1"},
+        "horario": {
+            "dias": c.get("dias_operacao") or "seg-sex",
+            "horario": c.get("horario_operacao") or "comercial",
+            "horario_outro": c.get("horario_outro") or "",
+        },
+        "setor": {"valor": c.get("setores") or [c.get("setor_analisado") or "energia"], "outro": c.get("setor_outro") or ""},
+        "funcionarios": {"valor": c.get("funcionarios") or "6-20"},
+        "area": {"valor": int(c.get("area_m2") or 100)},
+    }
+    if usa_iot:
+        usos = [u for u in str(c.get("uso_iot") or "").split(",") if u] or ["maquinas"]
+        resp["uso-iot"] = {"valor": usos, "outro": c.get("uso_iot_outro") or ""}
+    else:
+        resp["acompanhamento-atual"] = {"valor": c.get("acompanhamento_atual") or "manual"}
+    if c.get("situacoes"):
+        resp["situacoes"] = {"valor": c["situacoes"], "outro": c.get("situacao_outro") or ""}
+    return resp
+
+
+@login_required(login_url="login")
+def questionario_page(request: HttpRequest) -> HttpResponse:
+    """Renderiza o questionário. Se vier `?continuar=<pk>&setor=<cod>`, pré-carrega Blocos 1 e 2."""
+    continuar_pk = request.GET.get("continuar")
+    novo_setor = (request.GET.get("setor") or "").strip()
+    contexto: Dict[str, Any] = {}
+
+    if continuar_pk and continuar_pk.isdigit() and novo_setor in PERGUNTAS_POR_SETOR:
+        sim_base = (
+            Simulacao.objects.filter(pk=int(continuar_pk), usuario=request.user)
+            .select_related("questionario")
+            .first()
+        )
+        if sim_base:
+            respostas_base = _reconstruir_respostas_base(sim_base)
+            # Garante que o setor escolhido conste nos candidatos válidos
+            setores_atuais = list((respostas_base.get("setor") or {}).get("valor") or [])
+            if "nao-sei" not in setores_atuais and novo_setor not in setores_atuais:
+                setores_atuais.append(novo_setor)
+                respostas_base["setor"] = {**(respostas_base.get("setor") or {}), "valor": setores_atuais}
+            respostas_base["prioridade"] = {"valor": novo_setor}
+
+            usa_sim = (respostas_base.get("usa-iot") or {}).get("valor") == "sim"
+            historico = [
+                "segmento",
+                "conhece-iot",
+                "usa-iot",
+                "uso-iot" if usa_sim else "acompanhamento-atual",
+                "porte",
+                "unidades",
+                "horario",
+                "setor",
+            ]
+            if "nao-sei" in setores_atuais:
+                historico.append("situacoes")
+            if len(setores_atuais) > 1 or "nao-sei" in setores_atuais:
+                historico.append("prioridade")
+            historico.append("funcionarios")
+
+            contexto["continuar_estado"] = {"historico": historico, "respostas": respostas_base}
+            contexto["continuar_setor_rotulo"] = ROTULO_SETOR.get(novo_setor, novo_setor)
+
+    return render(request, "meu_app/questionario.html", contexto)
 
 
 def configurar_page(request: HttpRequest) -> HttpResponse:
@@ -180,21 +323,99 @@ def configurar_page(request: HttpRequest) -> HttpResponse:
     return redirect("questionario")
 
 
+def _garantir_estimativas(simulacao: Simulacao) -> tuple[dict | None, dict | None, dict | None]:
+    """Garante que `base['estimativas']` exista até para simulações antigas já salvas no banco."""
+    resultado = simulacao.resultado or {}
+    base = resultado.get("base")
+    analise = resultado.get("analise")
+    if base and not base.get("estimativas"):
+        base["estimativas"] = calcular_estimativas(simulacao.respostas or {}, base.get("itens") or [])
+        resultado["base"] = base
+        try:
+            Simulacao.objects.filter(pk=simulacao.pk).update(resultado=resultado)
+        except DatabaseError:
+            pass
+    return base, analise, (base.get("estimativas") if base else None)
+
+
 @login_required(login_url="login")
 def resultado_page(request: HttpRequest, pk: int) -> HttpResponse:
     """Página de resultado (configurar.html). Cada usuário só vê as próprias simulações."""
     simulacao = get_object_or_404(Simulacao, pk=pk, usuario=request.user)
-    resultado = simulacao.resultado or {}
+    aguardando = simulacao.status in (Simulacao.PENDENTE, Simulacao.PROCESSANDO)
+    base, analise, estimativas = (None, None, None) if aguardando else _garantir_estimativas(simulacao)
+    dados_conta = getattr(request.user, "dados_conta", None)
+    empresa_nome = getattr(dados_conta, "nome_empresa", "") if dados_conta else ""
+
+    # Identifica outras seções/setores marcados na Pergunta 8 / 8.1 para permitir simular todos
+    respostas_sim = simulacao.respostas or {}
+    candidatos = _setores_candidatos_questionario(respostas_sim)
+    setor_atual = respostas_sim.get("setor_analisado") or ""
+    outros_pendentes = []
+    outros_concluidos = []
+    if len(candidatos) > 1:
+        # Mapa dos setores já simulados pelo usuário que compartilham a mesma seleção de setores
+        ja_simulados: Dict[str, int] = {}
+        for outra in Simulacao.objects.filter(usuario=request.user).order_by("-criado_em")[:20]:
+            r_outra = outra.respostas or {}
+            if _setores_candidatos_questionario(r_outra) == candidatos:
+                s_cod = r_outra.get("setor_analisado")
+                if s_cod and s_cod not in ja_simulados:
+                    ja_simulados[s_cod] = outra.pk
+
+        for cod in candidatos:
+            if cod == setor_atual:
+                continue
+            item_setor = {"codigo": cod, "rotulo": ROTULO_SETOR.get(cod, cod)}
+            if cod in ja_simulados:
+                item_setor["simulacao_pk"] = ja_simulados[cod]
+                outros_concluidos.append(item_setor)
+            else:
+                outros_pendentes.append(item_setor)
+
     return render(
         request,
         "meu_app/configurar.html",
         {
             "simulacao": simulacao,
-            "base": resultado.get("base"),
-            "analise": resultado.get("analise"),
-            "aguardando": simulacao.status in (Simulacao.PENDENTE, Simulacao.PROCESSANDO),
+            "base": base,
+            "analise": analise,
+            "estimativas": estimativas,
+            "empresa_nome": empresa_nome,
+            "aguardando": aguardando,
+            "outros_setores_pendentes": outros_pendentes,
+            "outros_setores_concluidos": outros_concluidos,
         },
     )
+
+
+@login_required(login_url="login")
+@require_GET
+def relatorio_simulacao_pdf(request: HttpRequest, pk: int) -> HttpResponse:
+    """Baixa o relatório PDF completo da simulação do questionário (/resultado/<pk>/pdf/)."""
+    from .services.calculos import calcular_base
+    from .services.pdf_report import gerar_pdf_questionario, nome_arquivo_questionario
+
+    simulacao = get_object_or_404(Simulacao, pk=pk, usuario=request.user)
+    base, analise, estimativas = _garantir_estimativas(simulacao)
+    if not estimativas:
+        base = calcular_base(simulacao.respostas or {})
+        estimativas = base["estimativas"]
+
+    dados_conta = getattr(request.user, "dados_conta", None)
+    empresa = getattr(dados_conta, "nome_empresa", "") if dados_conta else ""
+    responsavel = request.user.first_name or request.user.email or ""
+    pdf_bytes = gerar_pdf_questionario(
+        empresa=empresa,
+        responsavel=responsavel,
+        pk=simulacao.pk,
+        estimativas=estimativas,
+        analise=analise,
+        lacunas=(base or {}).get("lacunas"),
+    )
+    resp = HttpResponse(pdf_bytes, content_type="application/pdf")
+    resp["Content-Disposition"] = f'attachment; filename="{nome_arquivo_questionario(empresa, simulacao.pk)}"'
+    return resp
 
 
 def chat_page(request: HttpRequest):
@@ -334,8 +555,28 @@ def api_chat(request: HttpRequest) -> JsonResponse:
     contexto_req = payload.get("contexto") if isinstance(payload.get("contexto"), dict) else {}
     historico = payload.get("historico") if isinstance(payload.get("historico"), list) else []
 
+    contexto_usuario: Dict[str, Any] = {}
+    if request.user.is_authenticated:
+        ultima = Simulacao.objects.filter(usuario=request.user).first()
+        if ultima and ultima.status not in (Simulacao.PENDENTE, Simulacao.PROCESSANDO):
+            _, _, est = _garantir_estimativas(ultima)
+            if est:
+                contexto_usuario["ultima_simulacao_questionario"] = {
+                    "pk": ultima.pk,
+                    "setor": est["contexto"]["setor_rotulo"],
+                    "economia_mensal": est["economia_operacional"]["mensal_fmt"],
+                    "economia_anual": est["economia_operacional"]["anual_fmt"],
+                    "reducao_energia": est["consumo_energetico"]["reducao_pct_fmt"],
+                    "roi_12m": est["roi"]["roi_12m_fmt"],
+                    "payback": est["payback"]["fmt"],
+                    "dispositivos": ", ".join(f"{d['quantidade']}x {d['codigo']}" for d in est["dispositivos"]),
+                }
+
     resposta, simulacao, contexto, modo_ia = responder_chat(
-        mensagem=mensagem, contexto={**contexto_sessao, **contexto_req}, historico=historico
+        mensagem=mensagem,
+        contexto={**contexto_sessao, **contexto_req},
+        historico=historico,
+        contexto_usuario=contexto_usuario,
     )
     if simulacao is not None:
         _salvar_sessao(request, simulacao, contexto)

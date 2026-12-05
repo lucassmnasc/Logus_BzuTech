@@ -1,9 +1,15 @@
 {% extends 'meu_app/base.html' %}
 {% load static %}
 {% block title %}Bzu Tech | Questionário{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/questionario.css' %}?v=5">{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/questionario.css' %}?v=11">{% endblock %}
 
 {% block content %}
+{% if continuar_setor_rotulo %}
+<div class="aviso-continuar glass" role="status">
+  <span>Próxima seção selecionada: <strong>{{ continuar_setor_rotulo }}</strong> — seus dados de perfil e operação já foram preenchidos!</span>
+</div>
+{% endif %}
+
 <section class="pergunta glass" id="pergunta" aria-labelledby="titulo-pergunta">
   <div class="etapa">
     <span id="bloco-pergunta"></span>
@@ -22,6 +28,8 @@
   <button class="btn btn-outline" id="pergunta-anterior" type="button" data-url="{% url 'home' %}">&lt; Anterior</button>
   <button class="btn btn-outline" id="proxima-pergunta" type="button" data-url="{% url 'configurar' %}" data-api="{% url 'api_questionario' %}" disabled>Próxima &gt;</button>
 </div>
+
+{% if continuar_estado %}{{ continuar_estado|json_script:"continuar-simulacao-data" }}{% endif %}
 {% endblock %}
 
-{% block js %}<script src="{% static 'meu_app/js/questionario.js' %}?v=5"></script>{% endblock %}
+{% block js %}<script src="{% static 'meu_app/js/questionario.js' %}?v=11"></script>{% endblock %}

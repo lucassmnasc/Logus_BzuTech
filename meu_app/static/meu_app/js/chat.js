@@ -75,14 +75,9 @@
   };
 
   function contextoInicial() {
-    const ctx = {};
-    try {
-      const coleta = sessionStorage.getItem('bzu_coleta');
-      if (coleta) ctx.coleta_atual = coleta;
-    } catch (_) {}
     const sim = estado.obter();
-    if (sim && sim.parametros) Object.assign(ctx, sim.parametros);
-    return ctx;
+    if (sim && sim.parametros) return { ...sim.parametros };
+    return {};
   }
 
   // ---------------------------------------------------------------- PDF
@@ -176,7 +171,7 @@
     function digitando() {
       const wrap = document.createElement('div');
       wrap.className = 'msg msg-bot digitando';
-      wrap.innerHTML = '<div class="msg-bolha"><span class="pontos"><i></i><i></i><i></i></span>Bizu AI está analisando...</div>';
+      wrap.innerHTML = '<div class="msg-bolha"><span class="pontos"><i></i><i></i><i></i></span>"Bizu" AI está analisando...</div>';
       lista.appendChild(wrap);
       rolar();
       return wrap;
@@ -242,7 +237,7 @@
     };
   }
 
-  const rotuloModo = (modo) => (modo === 'gemini' ? 'Bizu AI · Gemini ativo' : 'Bizu AI · motor preditivo');
+  const rotuloModo = (modo) => (modo === 'gemini' ? '"Bizu" AI · Gemini ativo' : '"Bizu" AI · motor preditivo');
 
   // ---------------------------------------------------------------- página /chat/
   const formPagina = document.getElementById('chat-page-form');
@@ -268,10 +263,10 @@
       setText('kpi-economia', 'R$ 0');
       setText('kpi-roi', '0%');
       setText('kpi-payback', '0 meses');
-      setText('kpi-capex', 'R$ 0');
+      setText('kpi-capex', '0%');
       setText('perfil-resumo', 'Não preenchido');
       if (listaDisp) {
-        listaDisp.innerHTML = '<p class="lista-vazia">Nenhum dispositivo sugerido ainda. Envie as informações da sua operação para a Bizu AI calcular.</p>';
+        listaDisp.innerHTML = '<p class="lista-vazia">Nenhum dispositivo sugerido ainda. Envie as informações da sua operação para a "Bizu" AI calcular.</p>';
       }
       if (btnPdf) btnPdf.disabled = true;
     };
@@ -287,7 +282,7 @@
       setText('kpi-economia', sim.formatado.economia_anual);
       setText('kpi-roi', sim.formatado.roi_12m);
       setText('kpi-payback', sim.formatado.payback);
-      setText('kpi-capex', sim.formatado.investimento_inicial);
+      setText('kpi-capex', sim.formatado.reducao_energia);
       setText('perfil-resumo', sim.parametros?.empresa || 'Preenchido');
       if (listaDisp && Array.isArray(sim.dispositivos_sugeridos) && sim.dispositivos_sugeridos.length) {
         listaDisp.innerHTML = sim.dispositivos_sugeridos
@@ -354,34 +349,151 @@
   }
 
   // ---------------------------------------------------------------- widget flutuante
+  let abrirWidget = () => {};
+  let abrirComMensagemDigitada = () => {};
+
   const fab = document.getElementById('bzu-chat-fab');
   const drawer = document.getElementById('bzu-chat-drawer');
   const formWidget = document.getElementById('bzu-widget-form');
   if (fab && drawer && formWidget && !formPagina) {
+    const listaWidget = document.getElementById('bzu-widget-mensagens');
     const input = document.getElementById('bzu-widget-input');
     const logoHeader = drawer.querySelector('.logo-widget');
+    const barraContinuar = document.getElementById('bzu-continuar-barra');
+    const btnContinuar = document.getElementById('bzu-continuar-simulacao');
     let aberto = false;
+    let timerDigitacao = 0;
 
-    const alternar = (abrir = !aberto) => {
+    const alternar = (abrir = !aberto, { focarInput = true, modoExplicacao = false } = {}) => {
       aberto = abrir;
       drawer.classList.toggle('aberto', abrir);
+      drawer.classList.toggle('modo-explicacao', abrir && modoExplicacao);
       drawer.toggleAttribute('inert', !abrir);
       drawer.setAttribute('aria-hidden', String(!abrir));
       fab.setAttribute('aria-expanded', String(abrir));
+      if (barraContinuar) barraContinuar.hidden = !(abrir && modoExplicacao);
       if (abrir) {
         animarLogo(logoHeader);
         animarLogo(fab.querySelector('.bizu-logo'));
-        setTimeout(() => input.focus({ preventScroll: true }), 220);
+        if (focarInput && !modoExplicacao) setTimeout(() => input.focus({ preventScroll: true }), 220);
       }
+    };
+
+    btnContinuar?.addEventListener('click', () => {
+      alternar(false);
+      const btnProxima = document.getElementById('proxima-pergunta');
+      if (btnProxima && !btnProxima.disabled) {
+        btnProxima.click();
+      }
+    });
+
+    abrirWidget = (opcoes) => alternar(true, opcoes);
+
+    abrirComMensagemDigitada = (blocos, { idUnico = '' } = {}) => {
+      alternar(true, { focarInput: false, modoExplicacao: true });
+      drawer.classList.remove('destaque-abrir');
+      void drawer.offsetWidth;
+      drawer.classList.add('destaque-abrir');
+
+      if (idUnico) {
+        const existente = listaWidget.querySelector(`[data-msg-id="${idUnico}"]`);
+        if (existente) {
+          requestAnimationFrame(() => existente.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+          return;
+        }
+      }
+
+      if (timerDigitacao) {
+        clearTimeout(timerDigitacao);
+        timerDigitacao = 0;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'msg msg-bot msg-explicacao';
+      if (idUnico) wrap.dataset.msgId = idUnico;
+      const bolha = document.createElement('div');
+      bolha.className = 'msg-bolha';
+      bolha.lang = 'pt-BR';
+      wrap.appendChild(bolha);
+      listaWidget.appendChild(wrap);
+
+      const elementos = blocos.map(({ tag, partes }) => {
+        const no = document.createElement(tag || 'p');
+        if (reduzirMovimento) {
+          partes.forEach(({ texto, forte }) => {
+            if (forte) {
+              const s = document.createElement('strong');
+              s.textContent = texto;
+              no.appendChild(s);
+            } else {
+              no.appendChild(document.createTextNode(texto));
+            }
+          });
+        } else {
+          no.hidden = true;
+        }
+        bolha.appendChild(no);
+        return { no, partes };
+      });
+
+      const rolar = () => requestAnimationFrame(() => { listaWidget.scrollTop = listaWidget.scrollHeight; });
+      rolar();
+      if (reduzirMovimento) return;
+
+      let bIdx = 0, pIdx = 0, cIdx = 0, alvoTexto = null;
+      const passo = () => {
+        if (!bolha.isConnected || bIdx >= elementos.length) {
+          timerDigitacao = 0;
+          return;
+        }
+        const bloco = elementos[bIdx];
+        if (bloco.no.hidden) {
+          bloco.no.hidden = false;
+          bloco.no.classList.add('digitando-texto');
+        }
+        const parte = bloco.partes[pIdx];
+        if (!alvoTexto) {
+          alvoTexto = document.createTextNode('');
+          if (parte.forte) {
+            const strong = document.createElement('strong');
+            strong.appendChild(alvoTexto);
+            bloco.no.appendChild(strong);
+          } else {
+            bloco.no.appendChild(alvoTexto);
+          }
+        }
+        const inc = bloco.no.tagName === 'H4' ? 1 : 2;
+        cIdx = Math.min(parte.texto.length, cIdx + inc);
+        alvoTexto.data = parte.texto.slice(0, cIdx);
+        rolar();
+
+        if (cIdx >= parte.texto.length) {
+          pIdx += 1;
+          cIdx = 0;
+          alvoTexto = null;
+          if (pIdx >= bloco.partes.length) {
+            bloco.no.classList.remove('digitando-texto');
+            bIdx += 1;
+            pIdx = 0;
+            timerDigitacao = setTimeout(passo, 140);
+            return;
+          }
+        }
+        timerDigitacao = setTimeout(passo, 18);
+      };
+      timerDigitacao = setTimeout(passo, 320);
     };
 
     fab.addEventListener('click', () => alternar());
     document.getElementById('bzu-chat-close')?.addEventListener('click', () => alternar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) alternar(false); });
     document.querySelectorAll('[data-abrir-chat]').forEach((b) => b.addEventListener('click', () => alternar(true)));
+    window.addEventListener('bizu:explicar-iot', (e) => {
+      if (e.detail?.blocos) abrirComMensagemDigitada(e.detail.blocos, { idUnico: e.detail.idUnico || 'explicacao-iot' });
+    });
 
     criarChat({
-      lista: document.getElementById('bzu-widget-mensagens'),
+      lista: listaWidget,
       form: formWidget,
       input,
       chips: document.getElementById('bzu-widget-chips'),
@@ -392,5 +504,5 @@
     });
   }
 
-  window.BizuAI = { estado, baixarPDF, escapeHtml, renderMarkdown, postJSON, animarLogo };
+  window.BizuAI = { estado, baixarPDF, escapeHtml, renderMarkdown, postJSON, animarLogo, abrirWidget, abrirComMensagemDigitada };
 })();

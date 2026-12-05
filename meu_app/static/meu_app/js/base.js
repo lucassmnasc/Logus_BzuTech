@@ -148,3 +148,48 @@
   desenhar(0);
   iniciarLoop();
 })();
+
+// Animações de entrada progressiva dos elementos das páginas
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const seletores = [
+    'main > section',
+    '.passo',
+    '.cta',
+    '.perfil-card',
+    '.chat-hero',
+    '.chat-card',
+    '.chat-painel',
+    '.animar-entrada',
+    '.kpi-card',
+    '.cartao',
+    '.melhoria-card',
+    '.fonte-card',
+    '.rodape-bzu',
+  ].join(',');
+
+  const alvos = [...document.querySelectorAll(seletores)];
+  if (!alvos.length) return;
+
+  document.documentElement.classList.add('js-anim');
+  alvos.forEach((el) => el.classList.add('revelar-el'));
+
+  if (!('IntersectionObserver' in window)) {
+    alvos.forEach((el) => el.classList.add('visivel'));
+    return;
+  }
+
+  const obs = new IntersectionObserver((entradas) => {
+    let ordem = 0;
+    for (const entrada of entradas) {
+      if (!entrada.isIntersecting) continue;
+      entrada.target.style.setProperty('--atraso', `${Math.min(ordem * 70, 350)}ms`);
+      ordem += 1;
+      requestAnimationFrame(() => entrada.target.classList.add('visivel'));
+      obs.unobserve(entrada.target);
+    }
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+  alvos.forEach((el) => obs.observe(el));
+})();

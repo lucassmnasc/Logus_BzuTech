@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;700&family=Montserrat:wght@200;300;400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="{% static 'meu_app/css/base.css' %}?v=6">
-  <link rel="stylesheet" href="{% static 'meu_app/css/chat.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'meu_app/css/base.css' %}?v=7">
+  <link rel="stylesheet" href="{% static 'meu_app/css/chat.css' %}?v=7">
   {% block css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -57,14 +57,14 @@
 
   <main>{% block content %}{% endblock %}</main>
 
-  <!-- Widget flutuante Bizu AI -->
+  <!-- Widget flutuante "Bizu" AI -->
   <div id="bzu-chat-widget">
-    <section id="bzu-chat-drawer" class="bzu-chat-drawer" aria-label="Bizu AI" aria-hidden="true" inert>
+    <section id="bzu-chat-drawer" class="bzu-chat-drawer" aria-label="&quot;Bizu&quot; AI" aria-hidden="true" inert>
       <header class="bzu-chat-header">
         <div class="bzu-chat-header-info">
           {% include 'meu_app/partials/bizu_logo.html' with tamanho=38 classe='logo-widget' %}
           <div>
-            <strong>Bizu AI</strong>
+            <strong>"Bizu" AI</strong>
             <small id="bzu-widget-modo">Dispositivos, Payback e ROI</small>
           </div>
         </div>
@@ -75,16 +75,15 @@
       </header>
 
       <div class="bzu-chat-body chat-mensagens" id="bzu-widget-mensagens" aria-live="polite">
-        <div class="msg msg-bot">
+        <div class="msg msg-bot msg-boas-vindas">
           <div class="msg-bolha">
-            <p>Olá! Sou a <strong>Bizu AI</strong>. Descreva sua operação e eu indico os <strong>dispositivos Bzu Tech</strong>, o <strong>Payback</strong> e o <strong>ROI</strong> para o investidor.</p>
+            <p>Olá! Sou a <strong>"Bizu" AI</strong>. Descreva sua operação e eu indico os <strong>dispositivos Bzu Tech</strong>, o <strong>Payback</strong> e o <strong>ROI</strong> para o investidor.</p>
           </div>
         </div>
       </div>
 
-      <div class="bzu-chat-chips" id="bzu-widget-chips">
-        <button type="button" class="chip" data-prompt="Analise minha operação atual e mostre dispositivos sugeridos, payback e ROI.">Analisar minha operação</button>
-        <button type="button" class="chip" data-prompt="Qual o payback e ROI estimado para o investidor?">Payback e ROI</button>
+      <div class="bzu-continuar-barra" id="bzu-continuar-barra" hidden>
+        <button type="button" class="btn btn-primary btn-sm bzu-btn-continuar" id="bzu-continuar-simulacao">Continuar simulação &gt;</button>
       </div>
 
       <form class="chat-form chat-form-widget" id="bzu-widget-form">
@@ -95,12 +94,12 @@
 
     <button type="button" id="bzu-chat-fab" class="bzu-chat-fab" aria-expanded="false" aria-controls="bzu-chat-drawer">
       {% include 'meu_app/partials/bizu_logo.html' with tamanho=28 classe='logo-fab' %}
-      Bizu AI
+      "Bizu" AI
     </button>
   </div>
 
-  <script src="{% static 'meu_app/js/base.js' %}?v=4" defer></script>
-  <script src="{% static 'meu_app/js/chat.js' %}?v=4" defer></script>
+  <script src="{% static 'meu_app/js/base.js' %}?v=7" defer></script>
+  <script src="{% static 'meu_app/js/chat.js' %}?v=8" defer></script>
   {% block js %}{% endblock %}
 </body>
 </html>
