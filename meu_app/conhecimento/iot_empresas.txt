@@ -1,34 +1,39 @@
-TEXTO DE EXEMPLO — substitua pelo conhecimento real da equipe/Bzu Tech.
-Este arquivo é enviado à IA como contexto fixo em toda simulação (services/ia.py).
+BASE DE CONHECIMENTO OFICIAL — SIMULADOR IoT BZU TECH (rev. 2026)
 
-1. O que é IoT em empresas
-Internet das Coisas (IoT) é o uso de sensores conectados para medir, em tempo real, o que acontece
-em ambientes, equipamentos e processos. Em vez de inspeções manuais periódicas, a empresa passa a
-ter dados contínuos, alertas automáticos e histórico para tomar decisões.
+1. O que é IoT em operações empresariais
+Internet das Coisas (IoT) conecta sensores industriais e ambientais à nuvem para medir em tempo real
+variáveis críticas de ambientes, máquinas, câmaras frias e instalações elétricas. Substitui rondas e
+planilhas manuais por telemetria contínua, alertas imediatos e histórico auditável para tomada de decisão.
 
-2. Onde a IoT costuma gerar resultado
-- Energia: medir o consumo por quadro ou máquina revela equipamentos ligados fora de hora,
-  picos de demanda e cargas desbalanceadas.
-- Cadeia do frio: monitorar câmaras frias e freezers reduz perda de produtos por variação de
-  temperatura e porta aberta.
-- Qualidade do ar: CO₂ alto indica ventilação insuficiente em salas de aula e escritórios;
-  partículas e TVOC indicam fontes de poluentes.
-- Pressão diferencial: salas limpas, hospitais e laboratórios precisam manter a pressão correta
-  entre ambientes; filtros saturados também aparecem nessa medida.
+2. Principais frentes de retorno operacional
+- Energia elétrica: a medição trifásica por circuito ou equipamento revela cargas ociosas fora de turno,
+  desequilíbrio entre fases, baixo fator de potência e picos de demanda.
+- Cadeia do frio e conservação: monitorar freezers, câmaras frias e abertura de portas reduz perdas de
+  alimentos, fármacos, vacinas e matérias-primas sensíveis, além de automatizar relatórios sanitários.
+- Qualidade do ar interior: acompanhar eCO₂, compostos orgânicos voláteis (TVOC) e particulados
+  (PM1.0 a PM10) orienta a renovação de ar sob demanda e protege a saúde ocupacional.
+- Pressão diferencial: salas limpas, hospitais, laboratórios e sistemas de ventilação dependem de
+  pressurização controlada (±125 Pa) e detecção precoce de filtros saturados.
 
-3. Portfólio Bzu Tech (resumo das folhas de dados)
-- EP101.1: temperatura, umidade e luminosidade (0 a 60 °C).
-- EP111: sonda externa inox para freezers e câmaras frias (−40 a +125 °C).
-- EP121: abertura de porta/janela + temperatura, umidade e luminosidade.
-- EP200: qualidade do ar — eCO₂, TVOC, PM1.0 a PM10, temperatura e umidade; até 2 m do gateway.
-- EP400: medidor de energia trifásico, até 100 A por fase.
-- EP500: pressão diferencial ±125 Pa.
-- Bzu Gateway V1.4: 4 portas RJ45, Wi-Fi, MQTT/SNMP, bateria de 4 h, histórico em microSD.
-- Bzu Cloud: dashboards, alertas (e-mail, Telegram, WhatsApp) e relatórios em PDF/CSV.
+3. Portfólio oficial Bzu Tech (folhas de dados rev. outubro/2026)
+- Bzu Endpoint EP101.1 (Sensor ambiental): mede temperatura (0 a +60 °C), umidade e luminosidade; distância de até 50 m do gateway.
+- Bzu Endpoint EP111 (Sonda externa inox): mede temperatura (−40 a +125 °C) e umidade; ideal para câmaras frias e freezers (só a sonda entra no ambiente frio); até 50 m do gateway.
+- Bzu Endpoint EP121 (Ambiente + porta): sensor magnético de porta/janela aberta ou fechada + temperatura, umidade e luminosidade; até 50 m do gateway.
+- Bzu Endpoint EP200 (Qualidade do ar): mede eCO₂, TVOC, material particulado PM1.0, PM2.5, PM4.0 e PM10, temperatura e umidade; deve ficar a no máximo 2 m do gateway.
+- Bzu Endpoint EP400 (Medidor de energia trifásico): mede tensão e corrente por fase e neutro, potência ativa/reativa/aparente, energia acumulada (kWh) e frequência; trifásico até 100 A/fase e 390 V (instalação por profissional habilitado NR-10).
+- Bzu Endpoint EP500 (Pressão diferencial): mede pressão diferencial de −125 a +125 Pa para ar e gases não agressivos; até 50 m do gateway.
+- Bzu Gateway V1.4: concentrador com 4 portas RJ45 para endpoints, Wi-Fi/Ethernet, protocolos MQTT/SNMP, bateria interna de até 4 horas e gravação offline em microSD.
+- Bzu Cloud: plataforma em nuvem com dashboards em tempo real, alertas automáticos (e-mail, Telegram e WhatsApp) e exportação de relatórios em PDF e CSV.
 
-4. Riscos comuns em projetos de IoT
-- Cobertura Wi-Fi fraca no local dos gateways.
-- Instalação elétrica do EP400 exige profissional habilitado (NR-10).
-- Sensores mal posicionados (perto de fontes de calor, portas, saídas de ar) geram leituras falsas.
-- Falta de um responsável na empresa para agir sobre os alertas.
-- Custos recorrentes (conectividade, plataforma) esquecidos no orçamento.
+4. Limitações de escopo e pontos técnicos de atenção
+- Gases tóxicos específicos (amônia, monóxido de carbono CO, H₂S) não são medidos pelo EP200 e exigem avaliação dedicada com a engenharia Bzu.
+- Vibração triaxial mecânica não faz parte do portfólio atual; o EP400 acompanha a assinatura elétrica do equipamento.
+- Cobertura Wi-Fi/rede local nos pontos de instalação dos gateways e posicionamento correto das sondas são validados na vistoria técnica.
+
+5. Política comercial de orçamento (Regra de 48h úteis)
+- O investimento exato de implementação em IoT (sensores, gateways, instalação, conectividade, integração e serviços) não deve ser orçado de forma fechada sem vistoria técnica.
+- Todo diagnóstico gerado na plataforma encaminha o resumo técnico ao Comercial da Bzu Tech (bzu@bzutech.com / +55 81 99225-9287), que entra em contato em até 48 horas úteis.
+
+6. Metodologia e bases públicas adotadas
+- IPMVP (Efficiency Valuation Organization) e U.S. Department of Energy (EMIS Capabilities) para linha de base e verificação de economia;
+- ANEEL (tarifas de energia), EPE (intensidade energética setorial), IBGE/BNDES (porte empresarial) e INMET (contexto climático brasileiro).

@@ -150,12 +150,12 @@ def gerar_pdf(simulacao: Dict[str, Any]) -> bytes:
     h.append(_p(simulacao.get("subtitulo_cenario", ""), est["sub"]))
     h.append(Spacer(1, 8))
 
-    # KPIs
+    # KPIs (sem expor custo fechado de implementação IoT)
     kpis = [
         ("Economia anual estimada", fmt["economia_anual"]),
-        ("ROI em 12 meses", fmt["roi_12m"]),
-        ("Payback aproximado", fmt["payback"]),
-        ("Investimento inicial", fmt["investimento_inicial"]),
+        ("ROI referencial (12m)", fmt["roi_12m"]),
+        ("Payback estimado", fmt["payback"]),
+        ("Redução média de energia", fmt["reducao_energia"]),
     ]
     cel = [[[_p(r, est["kpi_rot"]), _p(v, est["kpi_val"])] for r, v in kpis]]
     tk = Table(cel, colWidths=[larg / 4] * 4)
@@ -192,32 +192,30 @@ def gerar_pdf(simulacao: Dict[str, Any]) -> bytes:
 
     # Dispositivos
     h.append(_p("Dispositivos Bzu Tech sugeridos", est["h2"]))
-    disp = [["Endpoint", "Categoria", "Qtd.", "Mix", "Hardware (un.)", "SaaS (un./mês)"]]
+    disp = [["Endpoint", "Categoria", "Qtd.", "Mix", "Variáveis monitoradas"]]
     for d in simulacao["dispositivos_sugeridos"]:
+        vars_txt = ", ".join(d.get("variaveis_monitoradas") or [])
         disp.append([
             d["codigo"], _p(d["categoria"], est["corpo"]), str(d["quantidade"]), f"{d['percentual_mix']}%",
-            formatar_brl(d["custo_unitario_brl"]), formatar_brl(d["mensalidade_saas_brl"]),
+            _p(vars_txt, est["pequeno"]),
         ])
-    h.append(_tabela(disp, [larg * 0.12, larg * 0.38, larg * 0.08, larg * 0.08, larg * 0.17, larg * 0.17]))
+    h.append(_tabela(disp, [larg * 0.12, larg * 0.34, larg * 0.08, larg * 0.08, larg * 0.38]))
     h.append(Spacer(1, 4))
-    h.append(_p(f"Inclui {simulacao['qtd_gateways']} gateway(s) e cobertura estimada de {simulacao['cobertura_pct']}% dos ativos.", est["pequeno"]))
+    h.append(_p(f"Inclui {simulacao['qtd_gateways']} Bzu Gateway(s) V1.4 e cobertura estimada de {simulacao['cobertura_pct']}% dos pontos.", est["pequeno"]))
 
-    # Financeiro
-    h.append(_p("Projeção financeira para o investidor", est["h2"]))
+    # Indicadores estimados
+    h.append(_p("Indicadores estimados para o investidor", est["h2"]))
     fin_rows = [
-        ["Indicador", "Valor"],
-        ["Investimento inicial (CAPEX)", fmt["investimento_inicial"]],
-        ["Mensalidade da plataforma (OPEX)", fmt["opex_mensal"] + "/mês"],
-        ["Economia mensal estimada", fmt["economia_mensal"]],
-        ["Ganho líquido mensal", formatar_brl(fin["ganho_liquido_mensal_brl"])],
-        ["Economia anual estimada", fmt["economia_anual"]],
-        ["Lucro líquido em 12 meses", fmt["lucro_liquido_12m"]],
-        ["ROI em 12 meses", fmt["roi_12m"]],
-        ["Payback", f"{fin['payback_meses']} meses"],
+        ["Indicador", "Estimativa"],
+        ["Economia mensal potencial", fmt["economia_mensal"]],
+        ["Economia anual potencial", fmt["economia_anual"]],
+        ["ROI referencial em 12 meses", fmt["roi_12m"]],
+        ["Payback estimado", f"{fin['payback_meses']} meses"],
         ["Redução média de energia", fmt["reducao_energia"]],
         ["Redução de paradas não planejadas", f"{fin['reducao_paradas_pct']}%"],
+        ["Orçamento de implementação IoT", "Sob medida — retorno do Comercial Bzu em até 48h úteis"],
     ]
-    h.append(_tabela(fin_rows, [larg * 0.6, larg * 0.4]))
+    h.append(_tabela(fin_rows, [larg * 0.5, larg * 0.5]))
     if simulacao.get("fluxo_caixa"):
         h.append(Spacer(1, 8))
         h.append(KeepTogether([_grafico_fluxo(simulacao["fluxo_caixa"])]))

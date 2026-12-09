@@ -40,8 +40,12 @@ def _texto_limpo(valor: Any, limite: int = 150) -> str:
 
 def _normalizar_segmento(segmento: Optional[str]) -> str:
     if not segmento:
-        return "autocentro"
+        return "industria"
     s = segmento.strip().lower()
+    if any(k in s for k in ("aliment", "fria", "freezer", "camara", "câmara", "frigor", "supermerc")):
+        return "alimentacao"
+    if any(k in s for k in ("saud", "saúd", "hospit", "clinic", "clínic", "laborat", "farmac")):
+        return "saude"
     if any(k in s for k in ("auto", "oficina", "mecan", "veic", "pneu", "revis")):
         return "autocentro"
     if any(k in s for k in ("ind", "fabr", "manuf", "planta", "maquin", "produc")):
@@ -50,9 +54,9 @@ def _normalizar_segmento(segmento: Optional[str]) -> str:
         return "frotas"
     if any(k in s for k in ("log", "galp", "estoq", "armaz", "cd", "centro de distrib")):
         return "logistica"
-    if any(k in s for k in ("pred", "edif", "facilit", "comerc", "loja", "shop", "escrit")):
+    if any(k in s for k in ("pred", "edif", "facilit", "comerc", "loja", "shop", "escrit", "varej")):
         return "predial"
-    return s if s in SEGMENTOS else "autocentro"
+    return s if s in SEGMENTOS else "industria"
 
 
 def _normalizar_coleta(coleta: Optional[str]) -> str:
@@ -75,7 +79,9 @@ def _normalizar_coleta(coleta: Optional[str]) -> str:
 def _normalizar_endpoint(endpoint: Optional[str]) -> Optional[str]:
     if not endpoint:
         return None
-    ep = endpoint.strip().upper()
+    ep = endpoint.strip().upper().split(".")[0]
+    legado = {"EP300": "EP400", "EP600": "EP101"}
+    ep = legado.get(ep, ep)
     return ep if ep in DISPOSITIVOS_BZU else None
 
 
@@ -116,11 +122,13 @@ def _sugerir_mix_dispositivos(
     if principal_dor:
         dor = principal_dor.lower()
         if any(k in dor for k in ("energ", "luz", "eletric", "conta")):
-            mix_proporcoes = [("EP300", 0.60), ("EP111", 0.25), ("EP400", 0.15)]
-        elif any(k in dor for k in ("parad", "quebr", "manut", "downtime", "vibr")):
-            mix_proporcoes = [("EP400", 0.55), ("EP300", 0.30), ("EP600", 0.15)]
-        elif any(k in dor for k in ("frot", "combust", "rota", "veic")):
-            mix_proporcoes = [("EP600", 0.70), ("EP300", 0.30)]
+            mix_proporcoes = [("EP400", 0.55), ("EP101", 0.30), ("EP121", 0.15)]
+        elif any(k in dor for k in ("parad", "quebr", "manut", "downtime", "press")):
+            mix_proporcoes = [("EP400", 0.50), ("EP500", 0.30), ("EP101", 0.20)]
+        elif any(k in dor for k in ("fria", "temperatur", "perda", "freezer", "porta")):
+            mix_proporcoes = [("EP111", 0.50), ("EP121", 0.30), ("EP400", 0.20)]
+        elif any(k in dor for k in ("ar", "co2", "particul", "poeira")):
+            mix_proporcoes = [("EP200", 0.55), ("EP500", 0.25), ("EP101", 0.20)]
 
     # Se o usuário selecionou um endpoint específico, prioriza-o no mix
     if endpoint_preferido and endpoint_preferido in DISPOSITIVOS_BZU:
@@ -333,15 +341,13 @@ def analisar_operacao(dados: Dict[str, Any]) -> Dict[str, Any]:
             f"Cenário atual: {coleta_info['rotulo'].lower()} — {coleta_info['descricao'].lower()}"
         ),
         "roi": (
-            f"Investimento inicial de {formatar_brl(investimento_inicial)} (hardware, {qtd_gateways} "
-            f"gateway(s) e instalação) mais {formatar_brl(opex_anual)}/ano de plataforma ({pacote['nome']}). "
-            f"O retorno líquido de {nome_operacao} em 12 meses é de {formatar_brl(lucro_liquido_12m)}, "
-            f"ROI de {roi_arredondado}%."
+            f"Com pacote recomendado {pacote['nome']} e {qtd_gateways} Bzu Gateway(s) V1.4, "
+            f"projeta-se ROI referencial de {roi_arredondado}% em 12 meses para {nome_operacao} "
+            f"(o orçamento sob medida de implementação é enviado pelo Comercial Bzu em até 48h úteis)."
         ),
         "payback": (
-            f"Com ganho líquido de {formatar_brl(ganho_liquido_mensal)}/mês (já descontada a mensalidade de "
-            f"{formatar_brl(opex_mensal)}), o capital investido por {nome_operacao} retorna em "
-            f"aproximadamente {payback_meses:.1f} meses."
+            f"Pelo ganho operacional mensal estimado frente ao benchmark setorial, o retorno ocorre "
+            f"em aproximadamente {payback_meses:.1f} meses para {nome_operacao}."
         ),
         "eficiencia": (
             f"Operando em {modo_txt} ({modo_info['horas_dia']}h/dia), o mix prioriza {seg_info['foco']}, "

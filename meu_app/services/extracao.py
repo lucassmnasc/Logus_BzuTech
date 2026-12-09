@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Optional
 
-_RE_EP = re.compile(r"\b(ep\s?111|ep\s?300|ep\s?400|ep\s?600)\b")
+_RE_EP = re.compile(r"\b(ep\s?101(?:\.1)?|ep\s?111|ep\s?121|ep\s?200|ep\s?400|ep\s?500)\b")
 _RE_QTD = re.compile(
     r"(\d{1,4})\s*(dispositivos?|sensores?|equipamentos?|máquinas?|maquinas?|pontos?|ativos?|baias?|"
     r"elevadores?|veículos?|veiculos?|caminhões?|caminhoes?|motores?|compressores?)"

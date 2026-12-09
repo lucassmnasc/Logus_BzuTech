@@ -1,9 +1,12 @@
 """
-Catálogo configurável de dispositivos IoT Bzu Tech, segmentos e perfis de maturidade.
+Catálogo oficial de dispositivos IoT Bzu Tech, segmentos e perfis de maturidade.
 
-Os valores abaixo são referências realistas de mercado para simulação de ROI e Payback.
-Basta editar este arquivo para atualizar preços, especificações ou taxas de economia
-quando os dados comerciais oficiais da Bzu Tech estiverem disponíveis.
+Alinhado às folhas de dados oficiais da Bzu Tech (rev. outubro/2026):
+EP101.1, EP111, EP121, EP200, EP400, EP500 e Bzu Gateway V1.4 (4 portas RJ45).
+
+NOTA: Os valores de referência internos abaixo são usados exclusivamente como índice
+de benchmark para cálculo percentual de ROI e tempo de Payback — o orçamento comercial
+de implementação nunca é exibido automaticamente ao cliente (regra de 48h úteis).
 """
 
 from __future__ import annotations
@@ -11,111 +14,132 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 DISPOSITIVOS_BZU: Dict[str, Dict[str, Any]] = {
+    "EP101": {
+        "codigo": "EP101",
+        "nome": "Bzu Endpoint EP101.1 — Sensor Ambiental",
+        "categoria": "Temperatura, Umidade e Luminosidade",
+        "resumo": "Sensor multiparâmetro (0 a +60 °C) para acompanhamento contínuo de microclima e iluminação em ambientes internos (até 50 m do gateway).",
+        "aplicacoes": [
+            "Controle térmico e de umidade em áreas de produção, escritórios e estoques secos",
+            "Identificação de iluminação acesa fora de expediente e uso racional de HVAC",
+            "Conforto ambiental em lojas, escolas, clínicas e instalações prediais",
+        ],
+        "variaveis_monitoradas": ["Temperatura (0 a +60 °C)", "Umidade relativa", "Luminosidade"],
+        "custo_unitario_brl": 460.0,
+        "instalacao_unitaria_brl": 120.0,
+        "mensalidade_saas_brl": 32.0,
+        "economia_mensal_base_brl": 195.0,
+        "reducao_energia_pct": 13.0,
+        "reducao_paradas_pct": 12.0,
+        "segmentos_ideais": ["predial", "varejo", "logistica", "autocentro"],
+        "dores_ideais": ["clima", "energia", "visibilidade"],
+    },
     "EP111": {
         "codigo": "EP111",
-        "nome": "Endpoint EP111 — Monitoramento Ambiental e Utilidades",
-        "categoria": "Ambiente, Temperatura e Consumo Básico",
-        "resumo": "Sensor compacto de baixa potência para monitoramento contínuo de temperatura, umidade, abertura/status e consumo em pontos críticos.",
+        "nome": "Bzu Endpoint EP111 — Sonda Externa para Cadeia Fria",
+        "categoria": "Câmaras Frias, Freezers e Ultracongelados",
+        "resumo": "Endpoint com sonda externa em aço inox (−40 a +125 °C) projetado para freezers, câmaras frias e conservação de perecíveis e termolábeis.",
         "aplicacoes": [
-            "Monitoramento de temperatura e umidade em oficinas, estoques e câmaras",
-            "Detecção de equipamentos ligados fora do expediente",
-            "Controle de utilidades básicas (água, ar comprimido e climatização)",
+            "Monitoramento contínuo de câmaras frias, balcões refrigerados e freezers",
+            "Prevenção de perdas de alimentos, medicamentos, vacinas e insumos",
+            "Automação de relatórios de conformidade sanitária (ANVISA / MAPA)",
         ],
-        "variaveis_monitoradas": [
-            "Temperatura",
-            "Umidade",
-            "Status liga/desliga",
-            "Alertas de anomalia",
-        ],
-        "custo_unitario_brl": 420.0,
-        "instalacao_unitaria_brl": 120.0,
-        "mensalidade_saas_brl": 29.0,
-        "economia_mensal_base_brl": 185.0,
-        "reducao_energia_pct": 14.0,
-        "reducao_paradas_pct": 12.0,
-        "segmentos_ideais": ["predial", "autocentro", "logistica"],
-        "dores_ideais": ["energia", "visibilidade", "clima"],
+        "variaveis_monitoradas": ["Temperatura (−40 a +125 °C)", "Umidade"],
+        "custo_unitario_brl": 590.0,
+        "instalacao_unitaria_brl": 150.0,
+        "mensalidade_saas_brl": 38.0,
+        "economia_mensal_base_brl": 290.0,
+        "reducao_energia_pct": 15.0,
+        "reducao_paradas_pct": 28.0,
+        "segmentos_ideais": ["alimentacao", "saude", "logistica", "varejo"],
+        "dores_ideais": ["perdas", "clima", "energia"],
     },
-    "EP300": {
-        "codigo": "EP300",
-        "nome": "Endpoint EP300 — Telemetria de Máquinas e Energia",
-        "categoria": "Energia Elétrica e Produtividade de Equipamentos",
-        "resumo": "Dispositivo versátil para medição de corrente/energia elétrica, horímetro e ciclo de operação de elevadores automotivos, compressores e máquinas.",
+    "EP121": {
+        "codigo": "EP121",
+        "nome": "Bzu Endpoint EP121 — Abertura de Porta + Ambiente",
+        "categoria": "Controle de Portas/Janelas e Infiltração Térmica",
+        "resumo": "Combina sensor magnético de abertura (porta/janela aberta ou fechada) com leitura de temperatura, umidade e luminosidade (até 50 m do gateway).",
         "aplicacoes": [
-            "Monitoramento de consumo elétrico por máquina ou circuito",
-            "Controle de ociosidade e tempo útil de baias/elevadores em autocentros",
-            "Detecção de picos de demanda e sobrecargas elétricas",
+            "Detecção de portas de câmaras frias ou docas esquecidas abertas",
+            "Redução de infiltração térmica e sobrecarga em sistemas de refrigeração",
+            "Monitoramento de acesso e abertura em salas restritas e estoques",
         ],
-        "variaveis_monitoradas": [
-            "Corrente e potência elétrica (kW/kWh)",
-            "Tempo de operação e ociosidade",
-            "Fator de potência e picos de carga",
+        "variaveis_monitoradas": ["Status porta/janela", "Tempo de abertura", "Temperatura", "Umidade", "Luminosidade"],
+        "custo_unitario_brl": 540.0,
+        "instalacao_unitaria_brl": 140.0,
+        "mensalidade_saas_brl": 35.0,
+        "economia_mensal_base_brl": 250.0,
+        "reducao_energia_pct": 14.0,
+        "reducao_paradas_pct": 20.0,
+        "segmentos_ideais": ["alimentacao", "logistica", "predial", "saude"],
+        "dores_ideais": ["portas", "perdas", "energia"],
+    },
+    "EP200": {
+        "codigo": "EP200",
+        "nome": "Bzu Endpoint EP200 — Qualidade do Ar Interior",
+        "categoria": "eCO₂, Compostos Voláteis (TVOC) e Material Particulado",
+        "resumo": "Monitor multiparâmetro de qualidade do ar (eCO₂, TVOC, PM1.0 a PM10, temperatura e umidade), instalado a até 2 m do Bzu Gateway.",
+        "aplicacoes": [
+            "Renovação de ar sob demanda em hospitais, salas de aula, escritórios e indústrias",
+            "Monitoramento de poeira, partículas suspensas e compostos voláteis",
+            "Conformidade de qualidade do ar interior e saúde ocupacional",
         ],
-        "custo_unitario_brl": 680.0,
+        "variaveis_monitoradas": ["eCO₂", "TVOC", "PM1.0 / PM2.5 / PM4.0 / PM10", "Temperatura", "Umidade"],
+        "custo_unitario_brl": 890.0,
         "instalacao_unitaria_brl": 180.0,
-        "mensalidade_saas_brl": 42.0,
+        "mensalidade_saas_brl": 48.0,
         "economia_mensal_base_brl": 310.0,
-        "reducao_energia_pct": 19.0,
-        "reducao_paradas_pct": 22.0,
-        "segmentos_ideais": ["autocentro", "industria", "predial"],
-        "dores_ideais": ["energia", "produtividade", "visibilidade"],
+        "reducao_energia_pct": 12.0,
+        "reducao_paradas_pct": 18.0,
+        "segmentos_ideais": ["saude", "predial", "industria"],
+        "dores_ideais": ["ar", "clima", "produtividade"],
     },
     "EP400": {
         "codigo": "EP400",
-        "nome": "Endpoint EP400 — Manutenção Preditiva e Vibração",
-        "categoria": "Saúde de Ativos e Manutenção Preditiva",
-        "resumo": "Sensor industrial avançado para vibração, temperatura de superfície e assinatura mecânica, evitando paradas não planejadas.",
+        "nome": "Bzu Endpoint EP400 — Medidor de Energia Trifásico",
+        "categoria": "Consumo e Qualidade de Energia Elétrica",
+        "resumo": "Medidor trifásico com neutro (até 100 A/fase e 390 V, instalação NR-10) para monitorar kWh, potência, tensão, corrente e frequência por circuito ou máquina.",
         "aplicacoes": [
-            "Monitoramento preditivo de motores, compressores e bombas",
-            "Detecção precoce de desalinhamento, folgas e desgaste de rolamentos",
-            "Redução de manutenção corretiva emergencial em linhas contínuas",
+            "Rateio e auditoria de consumo elétrico (kWh) por quadro, setor ou equipamento",
+            "Identificação de máquinas/compressores ligados sem carga e picos de demanda",
+            "Acompanhamento elétrico contínuo de motores, bombas, fornos e HVAC",
         ],
-        "variaveis_monitoradas": [
-            "Vibração triaxial (RMS / frequência)",
-            "Temperatura de carcaça/mancal",
-            "Ciclos de falha e alertas preditivos",
-        ],
-        "custo_unitario_brl": 950.0,
-        "instalacao_unitaria_brl": 240.0,
+        "variaveis_monitoradas": ["Tensão e corrente por fase/neutro", "Potência ativa/reativa/aparente", "Energia (kWh)", "Frequência"],
+        "custo_unitario_brl": 980.0,
+        "instalacao_unitaria_brl": 260.0,
         "mensalidade_saas_brl": 55.0,
-        "economia_mensal_base_brl": 430.0,
-        "reducao_energia_pct": 16.0,
-        "reducao_paradas_pct": 35.0,
-        "segmentos_ideais": ["industria", "autocentro"],
-        "dores_ideais": ["paradas", "manutencao", "produtividade"],
+        "economia_mensal_base_brl": 440.0,
+        "reducao_energia_pct": 19.0,
+        "reducao_paradas_pct": 26.0,
+        "segmentos_ideais": ["industria", "autocentro", "alimentacao", "predial"],
+        "dores_ideais": ["energia", "paradas", "produtividade"],
     },
-    "EP600": {
-        "codigo": "EP600",
-        "nome": "Endpoint EP600 — Gateway Multiprotocolo e Telemetria de Frotas/Operação",
-        "categoria": "Alta Capacidade, Frotas e Integração Industrial",
-        "resumo": "Dispositivo robusto com conectividade celular/LoRaWAN e múltiplas entradas para frotas, logística e plantas de grande porte.",
+    "EP500": {
+        "codigo": "EP500",
+        "nome": "Bzu Endpoint EP500 — Pressão Diferencial",
+        "categoria": "Pressurização de Salas Limpas, Filtros e Dutos",
+        "resumo": "Transdutor de pressão diferencial (−125 a +125 Pa) para ar e gases não agressivos em salas limpas, hospitais e sistemas de filtragem (até 50 m do gateway).",
         "aplicacoes": [
-            "Rastreamento e telemetria avançada de frotas e veículos de serviço",
-            "Consolidação de múltiplos ativos e sensores em galpões logísticos",
-            "Integração com ERPs e dashboards corporativos em tempo real",
+            "Garantia de cascata de pressão positiva/negativa em salas limpas e laboratórios",
+            "Detecção precoce de saturação/entupimento de filtros em sistemas de ventilação",
+            "Controle ambiental rigoroso em áreas farmacêuticas, hospitalares e industriais",
         ],
-        "variaveis_monitoradas": [
-            "Telemetria veicular / GPS / consumo de combustível",
-            "Múltiplas entradas analógicas e digitais (Modbus/CAN)",
-            "Disponibilidade operacional em tempo real",
-        ],
-        "custo_unitario_brl": 1250.0,
-        "instalacao_unitaria_brl": 290.0,
-        "mensalidade_saas_brl": 68.0,
-        "economia_mensal_base_brl": 540.0,
-        "reducao_energia_pct": 21.0,
-        "reducao_paradas_pct": 30.0,
-        "segmentos_ideais": ["frotas", "logistica", "industria"],
-        "dores_ideais": ["frota", "logistica", "paradas", "energia"],
+        "variaveis_monitoradas": ["Pressão diferencial (−125 a +125 Pa)"],
+        "custo_unitario_brl": 920.0,
+        "instalacao_unitaria_brl": 210.0,
+        "mensalidade_saas_brl": 52.0,
+        "economia_mensal_base_brl": 360.0,
+        "reducao_energia_pct": 13.0,
+        "reducao_paradas_pct": 25.0,
+        "segmentos_ideais": ["saude", "industria"],
+        "dores_ideais": ["pressao", "paradas", "ar"],
     },
 }
 
-# Custo de referência por gateway/concentrador (1 gateway para cada 25 dispositivos)
+# Bzu Gateway V1.4 possui 4 portas RJ45 para endpoints
 CUSTO_GATEWAY_BRL = 1650.0
-DISPOSITIVOS_POR_GATEWAY = 25
+DISPOSITIVOS_POR_GATEWAY = 4
 
-# Fatores de ajuste conforme a maturidade atual de coleta de dados
-# Empresas que não coletam dados hoje tendem a capturar maior ganho marginal ao implantar IoT.
 FATOR_COLETA: Dict[str, Dict[str, Any]] = {
     "nao-coletamos": {
         "rotulo": "Não coletamos dados atualmente",
@@ -127,57 +151,67 @@ FATOR_COLETA: Dict[str, Dict[str, Any]] = {
         "rotulo": "Controle por planilha manual",
         "multiplicador_economia": 1.10,
         "bonus_energia_pct": 1.5,
-        "descricao": "Ganho expressivo em velocidade de decisão, redução de retrabalho manual e alertas em tempo real.",
+        "descricao": "Ganho expressivo em velocidade de decisão, redução de rondas manuais e alertas em tempo real.",
     },
     "sensoriamento": {
         "rotulo": "Já possui sensoriamento parcial",
         "multiplicador_economia": 0.92,
         "bonus_energia_pct": 0.0,
-        "descricao": "Foco em unificação de dados, cobertura de ativos críticos e manutenção preditiva.",
+        "descricao": "Foco em centralização na Bzu Cloud, cobertura de ativos críticos e alertas automáticos.",
     },
     "ia": {
         "rotulo": "Já utiliza IA / analytics",
         "multiplicador_economia": 0.88,
         "bonus_energia_pct": 0.0,
-        "descricao": "Otimização fina alimentando modelos existentes com telemetria IoT de alta frequência.",
+        "descricao": "Otimização fina alimentando modelos de gestão com telemetria IoT de alta frequência.",
     },
 }
 
 SEGMENTOS: Dict[str, Dict[str, Any]] = {
-    "autocentro": {
-        "rotulo": "Autocentros e Serviços Automotivos",
-        "multiplicador_economia": 1.05,
-        "foco": "produtividade de baias, compressores, energia elétrica e gestão de equipamentos automotivos",
-        "mix_padrao": [("EP300", 0.55), ("EP111", 0.30), ("EP400", 0.15)],
-    },
     "industria": {
         "rotulo": "Indústria e Manufatura",
         "multiplicador_economia": 1.12,
-        "foco": "energia, utilidades industriais e prevenção de paradas não planejadas",
-        "mix_padrao": [("EP400", 0.45), ("EP300", 0.40), ("EP600", 0.15)],
+        "foco": "consumo elétrico trifásico (EP400), pressurização/ventilação e ambiente fabril",
+        "mix_padrao": [("EP400", 0.50), ("EP101", 0.30), ("EP500", 0.20)],
     },
-    "frotas": {
-        "rotulo": "Frotas e Mobilidade",
-        "multiplicador_economia": 1.08,
-        "foco": "telemetria veicular, redução de combustível, manutenção preventiva e disponibilidade",
-        "mix_padrao": [("EP600", 0.70), ("EP300", 0.30)],
+    "alimentacao": {
+        "rotulo": "Alimentação e Cadeia Fria",
+        "multiplicador_economia": 1.14,
+        "foco": "conservação em câmaras frias (EP111), controle de abertura de portas (EP121) e energia (EP400)",
+        "mix_padrao": [("EP111", 0.45), ("EP121", 0.30), ("EP400", 0.25)],
+    },
+    "autocentro": {
+        "rotulo": "Autocentros e Serviços Automotivos",
+        "multiplicador_economia": 1.06,
+        "foco": "consumo elétrico de elevadores/compressores (EP400), qualidade do ar (EP200) e ambiente (EP101)",
+        "mix_padrao": [("EP400", 0.50), ("EP101", 0.35), ("EP200", 0.15)],
+    },
+    "saude": {
+        "rotulo": "Saúde, Clínicas e Laboratórios",
+        "multiplicador_economia": 1.10,
+        "foco": "termoestabilidade de insumos/vacinas (EP111), pressão diferencial (EP500) e qualidade do ar (EP200)",
+        "mix_padrao": [("EP111", 0.35), ("EP500", 0.35), ("EP200", 0.30)],
     },
     "logistica": {
         "rotulo": "Logística e Armazenagem",
-        "multiplicador_economia": 1.04,
-        "foco": "controle ambiental, docas, energia de refrigeração e rastreamento de ativos",
-        "mix_padrao": [("EP600", 0.40), ("EP111", 0.40), ("EP300", 0.20)],
+        "multiplicador_economia": 1.05,
+        "foco": "controle de docas/portas (EP121), microclima de galpões (EP101/EP111) e energia (EP400)",
+        "mix_padrao": [("EP121", 0.40), ("EP101", 0.35), ("EP400", 0.25)],
     },
     "predial": {
-        "rotulo": "Automação Predial e Facilities",
-        "multiplicador_economia": 0.98,
-        "foco": "eficiência energética em HVAC, iluminação, reservatórios e utilidades",
-        "mix_padrao": [("EP111", 0.50), ("EP300", 0.50)],
+        "rotulo": "Edifícios, Varejo e Instalações",
+        "multiplicador_economia": 1.00,
+        "foco": "eficiência energética em climatização e iluminação (EP400, EP101) e qualidade do ar (EP200)",
+        "mix_padrao": [("EP101", 0.45), ("EP400", 0.35), ("EP200", 0.20)],
+    },
+    "frotas": {
+        "rotulo": "Bases de Frota e Apoio Operacional",
+        "multiplicador_economia": 1.04,
+        "foco": "consumo energético de oficinas/garagens (EP400), portas de pátio/almoxarifado (EP121) e qualidade do ar (EP200)",
+        "mix_padrao": [("EP400", 0.45), ("EP121", 0.35), ("EP200", 0.20)],
     },
 }
 
-
-# Modo/regime de operação: quanto mais horas de operação, maior o desperdício evitável capturado pelo IoT.
 MODOS_OPERACAO: Dict[str, Dict[str, Any]] = {
     "comercial": {
         "rotulo": "Horário comercial (até 10h/dia)",
@@ -198,5 +232,5 @@ MODOS_OPERACAO: Dict[str, Dict[str, Any]] = {
 
 
 def listar_dispositivos() -> List[Dict[str, Any]]:
-    """Retorna a lista de dispositivos do catálogo Bzu Tech."""
+    """Retorna a lista oficial de dispositivos do catálogo Bzu Tech."""
     return list(DISPOSITIVOS_BZU.values())

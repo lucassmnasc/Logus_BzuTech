@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 
+from django.conf import settings
 from django.core.mail import send_mail
 from django.db import DatabaseError, transaction
 
@@ -64,8 +65,8 @@ def _encaminhar_para_comercial(simulacao: Simulacao, base: dict) -> None:
                 f"Payback referencial: {(est.get('payback') or {}).get('fmt', '—')}\n"
                 f"ROI referencial (12m): {(est.get('roi') or {}).get('roi_12m_fmt', '—')}\n"
             ),
-            from_email="simulador@bzutech.com",
-            recipient_list=["bzu@bzutech.com"],
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "simulador@bzutech.com"),
+            recipient_list=[getattr(settings, "BZU_COMERCIAL_EMAIL", "bzu@bzutech.com")],
             fail_silently=True,
         )
     except Exception:

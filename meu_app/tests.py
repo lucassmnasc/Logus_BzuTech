@@ -58,12 +58,12 @@ class ApiViewsTests(TestCase):
         resp = self.client.get(reverse("api_dispositivos"))
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        self.assertEqual(len(data["dispositivos"]), 4)
+        self.assertEqual(len(data["dispositivos"]), 6)
 
     def test_api_simular(self):
         resp = self.client.post(
             reverse("api_simular"),
-            data=json.dumps({"dispositivos": 50, "endpoint": "EP300", "coleta_atual": "nao-coletamos"}),
+            data=json.dumps({"dispositivos": 50, "endpoint": "EP400", "coleta_atual": "nao-coletamos"}),
             content_type="application/json",
         )
         self.assertEqual(resp.status_code, 200)
