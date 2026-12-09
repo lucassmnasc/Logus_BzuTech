@@ -82,12 +82,7 @@ class ApiViewsTests(TestCase):
         self.assertIn("resposta", data)
         self.assertEqual(data["simulacao"]["parametros"]["qtd_dispositivos"], 30)
 
-    def test_chat_inicia_zerado_e_saudacao_nao_preenche(self):
-        page = self.client.get(reverse("chat"))
-        self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "R$ 0")
-        self.assertContains(page, "Nenhum dispositivo sugerido ainda")
-
+    def test_chat_saudacao_nao_preenche(self):
         resp = self.client.post(
             reverse("api_chat"),
             data=json.dumps({"mensagem": "oi"}),

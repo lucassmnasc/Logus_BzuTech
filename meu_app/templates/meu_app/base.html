@@ -34,7 +34,7 @@
     <nav class="nav-items" aria-label="Principal">
       <a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">SOBRE A BZU</a>
       <a href="{% url 'configurar' %}">SOLUÇÃO BZU</a>
-      <a href="{% url 'chat' %}">"BIZU" AI</a>
+      <a href="#" role="button" data-abrir-chat>"BIZU" AI</a>
       <a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">SEGMENTOS</a>
       <a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">DIFERENCIAIS</a>
       <a href="https://www.bzutech.com" target="_blank" rel="noopener noreferrer">CASES</a>
@@ -69,7 +69,6 @@
           </div>
         </div>
         <div class="bzu-chat-header-acoes">
-          <a class="bzu-chat-icon-btn" href="{% url 'chat' %}" title="Abrir em tela cheia">Expandir</a>
           <button type="button" class="bzu-chat-icon-btn" id="bzu-chat-close" aria-label="Fechar chat">✕</button>
         </div>
       </header>
@@ -98,8 +97,8 @@
     </button>
   </div>
 
-  <script src="{% static 'meu_app/js/base.js' %}?v=7" defer></script>
-  <script src="{% static 'meu_app/js/chat.js' %}?v=8" defer></script>
+  <script src="{% static 'meu_app/js/base.js' %}?v=8" defer></script>
+  <script src="{% static 'meu_app/js/chat.js' %}?v=9" defer></script>
   {% block js %}{% endblock %}
 </body>
 </html>

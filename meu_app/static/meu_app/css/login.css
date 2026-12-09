@@ -67,3 +67,39 @@
 .auth-links a:hover {
   text-decoration: underline;
 }
+
+/* Campo de senha com botão mostrar/ocultar (criado por base.js) */
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha input {
+  padding-right: 52px;
+}
+
+.btn-ver-senha {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, .7);
+  cursor: pointer;
+}
+
+.btn-ver-senha:hover {
+  color: #fff;
+  background: rgba(224, 159, 241, .15);
+}
+
+.btn-ver-senha:focus-visible {
+  outline: 2px solid #e09ff1;
+  outline-offset: 1px;
+}

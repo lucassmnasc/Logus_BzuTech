@@ -1,4 +1,4 @@
-/* Bizu AI — chat (página /chat/ e widget), estado da simulação e download do PDF. */
+/* Bizu AI — chat (widget), estado da simulação e download do PDF. */
 (function () {
   'use strict';
 
@@ -239,115 +239,6 @@
 
   const rotuloModo = (modo) => (modo === 'gemini' ? '"Bizu" AI · Gemini ativo' : '"Bizu" AI · motor preditivo');
 
-  // ---------------------------------------------------------------- página /chat/
-  const formPagina = document.getElementById('chat-page-form');
-  if (formPagina) {
-    const setText = (id, valor) => {
-      const el = document.getElementById(id);
-      if (!el || valor == null || el.textContent === String(valor)) return;
-      el.textContent = valor;
-      if (el.tagName === 'STRONG' && !reduzirMovimento) {
-        el.classList.remove('atualizado');
-        void el.offsetWidth;
-        el.classList.add('atualizado');
-      }
-    };
-
-    const listaDisp = document.getElementById('painel-lista-dispositivos');
-    const btnPdf = document.getElementById('btn-painel-pdf');
-
-    const zerarPainel = () => {
-      setText('painel-empresa', 'Aguardando dados');
-      setText('painel-pacote', '--');
-      setText('painel-cenario', 'Informe os dados da sua operação no chat ou no formulário acima para gerar a análise.');
-      setText('kpi-economia', 'R$ 0');
-      setText('kpi-roi', '0%');
-      setText('kpi-payback', '0 meses');
-      setText('kpi-capex', '0%');
-      setText('perfil-resumo', 'Não preenchido');
-      if (listaDisp) {
-        listaDisp.innerHTML = '<p class="lista-vazia">Nenhum dispositivo sugerido ainda. Envie as informações da sua operação para a "Bizu" AI calcular.</p>';
-      }
-      if (btnPdf) btnPdf.disabled = true;
-    };
-
-    const atualizarPainel = (sim) => {
-      if (!sim || !sim.formatado) {
-        zerarPainel();
-        return;
-      }
-      setText('painel-empresa', sim.titulo_empresa || sim.parametros?.empresa || 'Sua operação');
-      setText('painel-pacote', sim.pacote_recomendado);
-      setText('painel-cenario', sim.subtitulo_cenario);
-      setText('kpi-economia', sim.formatado.economia_anual);
-      setText('kpi-roi', sim.formatado.roi_12m);
-      setText('kpi-payback', sim.formatado.payback);
-      setText('kpi-capex', sim.formatado.reducao_energia);
-      setText('perfil-resumo', sim.parametros?.empresa || 'Preenchido');
-      if (listaDisp && Array.isArray(sim.dispositivos_sugeridos) && sim.dispositivos_sugeridos.length) {
-        listaDisp.innerHTML = sim.dispositivos_sugeridos
-          .map((d) => `<div class="disp-item"><div class="disp-item-topo"><strong>${escapeHtml(d.codigo)} — ${escapeHtml(d.categoria)}</strong><span class="disp-qtd">${Number(d.quantidade)}x</span></div><p>${escapeHtml(d.resumo)}</p></div>`)
-          .join('');
-      }
-      if (btnPdf) btnPdf.disabled = false;
-    };
-
-    window.addEventListener('bizu:simulacao', (e) => atualizarPainel(e.detail));
-    // Só preenche inicialmente se o servidor tiver uma simulação real já feita nesta sessão
-    let simServidor = null;
-    const elSim = document.getElementById('simulacao-inicial-data');
-    if (elSim) {
-      try { simServidor = JSON.parse(elSim.textContent); } catch (_) {}
-    }
-    if (simServidor) {
-      estado.definir(simServidor);
-      atualizarPainel(simServidor);
-    } else {
-      try { sessionStorage.removeItem(CHAVE_SIM); } catch (_) {}
-      zerarPainel();
-    }
-
-    const chat = criarChat({
-      lista: document.getElementById('chat-page-mensagens'),
-      form: formPagina,
-      input: document.getElementById('chat-page-input'),
-      chips: document.getElementById('chat-page-sugestoes'),
-      contador: document.getElementById('chat-contador'),
-      aoModoIA: (modo) => {
-        const badge = document.getElementById('badge-modo-ia');
-        if (badge) badge.innerHTML = `<i class="pulso"></i>${rotuloModo(modo)}`;
-      },
-    });
-
-    // Formulário "Dados da empresa"
-    const formPerfil = document.getElementById('form-perfil');
-    formPerfil?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = formPerfil.querySelector('[type="submit"]');
-      btn.classList.add('carregando');
-      btn.textContent = 'Aplicando...';
-      const dados = Object.fromEntries(new FormData(formPerfil));
-      const anterior = estado.obter()?.parametros || {};
-      if (anterior.descricao_operacao) dados.descricao_operacao = anterior.descricao_operacao;
-      try {
-        const { ok, dados: sim } = await postJSON(API_SIMULAR, dados);
-        if (!ok) throw new Error();
-        estado.definir(sim);
-        chat.definirContexto(sim.parametros);
-        const nome = sim.parametros.empresa || 'sua operação';
-        chat.adicionar('assistant',
-          `Perfil de **${nome}** aplicado (${sim.parametros.modo_rotulo.toLowerCase()}).\n` +
-          `- **Economia anual:** ${sim.formatado.economia_anual}\n- **ROI em 12 meses:** ${sim.formatado.roi_12m}\n` +
-          `- **Payback:** ${sim.formatado.payback}\n\nVocê já pode baixar o relatório em PDF ou continuar a conversa.`);
-      } catch (_) {
-        chat.adicionar('assistant', 'Não consegui aplicar os dados da empresa agora. Tente novamente.');
-      } finally {
-        btn.classList.remove('carregando');
-        btn.textContent = 'Aplicar à análise';
-      }
-    });
-  }
-
   // ---------------------------------------------------------------- widget flutuante
   let abrirWidget = () => {};
   let abrirComMensagemDigitada = () => {};
@@ -355,7 +246,7 @@
   const fab = document.getElementById('bzu-chat-fab');
   const drawer = document.getElementById('bzu-chat-drawer');
   const formWidget = document.getElementById('bzu-widget-form');
-  if (fab && drawer && formWidget && !formPagina) {
+  if (fab && drawer && formWidget) {
     const listaWidget = document.getElementById('bzu-widget-mensagens');
     const input = document.getElementById('bzu-widget-input');
     const logoHeader = drawer.querySelector('.logo-widget');
@@ -487,7 +378,7 @@
     fab.addEventListener('click', () => alternar());
     document.getElementById('bzu-chat-close')?.addEventListener('click', () => alternar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) alternar(false); });
-    document.querySelectorAll('[data-abrir-chat]').forEach((b) => b.addEventListener('click', () => alternar(true)));
+    document.querySelectorAll('[data-abrir-chat]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); alternar(true); }));
     window.addEventListener('bizu:explicar-iot', (e) => {
       if (e.detail?.blocos) abrirComMensagemDigitada(e.detail.blocos, { idUnico: e.detail.idUnico || 'explicacao-iot' });
     });

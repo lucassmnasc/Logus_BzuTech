@@ -193,3 +193,39 @@
 
   alvos.forEach((el) => obs.observe(el));
 })();
+
+// Botão "mostrar/ocultar senha" em todos os campos de senha da página.
+(() => {
+  const OLHO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const OLHO_RISCADO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>';
+
+  document.querySelectorAll('input[type="password"]').forEach((input) => {
+    const caixa = document.createElement('div');
+    caixa.className = 'campo-senha';
+    input.parentNode.insertBefore(caixa, input);
+    caixa.appendChild(input);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-ver-senha';
+    caixa.appendChild(btn);
+
+    const atualizar = (visivel) => {
+      input.type = visivel ? 'text' : 'password';
+      btn.innerHTML = visivel ? OLHO_RISCADO : OLHO;
+      btn.setAttribute('aria-label', visivel ? 'Ocultar senha' : 'Mostrar senha');
+      btn.setAttribute('aria-pressed', String(visivel));
+      btn.title = visivel ? 'Ocultar senha' : 'Mostrar senha';
+    };
+    atualizar(false);
+
+    btn.addEventListener('click', () => {
+      const pos = input.selectionStart;
+      atualizar(input.type === 'password');
+      input.focus();
+      if (pos != null) input.setSelectionRange(pos, pos);
+    });
+    // Volta a ocultar antes de enviar, para o navegador não salvar o campo como texto.
+    input.form?.addEventListener('submit', () => atualizar(false));
+  });
+})();

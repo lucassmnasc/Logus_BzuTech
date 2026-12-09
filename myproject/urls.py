@@ -20,7 +20,6 @@ urlpatterns = [
     path("sair/", views.logout_page, name="logout"),
     path("questionario/", views.questionario_page, name="questionario"),
     path("configurar/", views.configurar_page, name="configurar"),
-    path("chat/", views.chat_page, name="chat"),
     path("relatorio/pdf/", views.relatorio_pdf, name="relatorio_pdf"),
     path("resultado/<int:pk>/", views.resultado_page, name="resultado"),
     path("resultado/<int:pk>/pdf/", views.relatorio_simulacao_pdf, name="relatorio_simulacao_pdf"),

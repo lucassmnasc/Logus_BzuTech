@@ -21,7 +21,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .models import DadosConta, MensagemChat, RespostaQuestionario, Simulacao, SimulacaoLead
-from .services.catalog import FATOR_COLETA, MODOS_OPERACAO, SEGMENTOS, listar_dispositivos
+from .services.catalog import listar_dispositivos
 from .services.chatbot import responder_chat
 from .services.estimativas import ROTULO_SETOR, calcular_estimativas
 from .services.questionario import PERGUNTAS_POR_SETOR, RespostaInvalida, validar_questionario
@@ -67,14 +67,6 @@ def _session_id(request: HttpRequest) -> str:
         except DatabaseError:
             return uuid.uuid4().hex[:16]
     return request.session.session_key or uuid.uuid4().hex[:16]
-
-
-def _opcoes_formulario() -> Dict[str, Any]:
-    return {
-        "segmentos": [(k, v["rotulo"]) for k, v in SEGMENTOS.items()],
-        "modos": [(k, v["rotulo"]) for k, v in MODOS_OPERACAO.items()],
-        "coletas": [(k, v["rotulo"]) for k, v in FATOR_COLETA.items()],
-    }
 
 
 # ----------------------------------------------------------------- páginas
@@ -416,21 +408,6 @@ def relatorio_simulacao_pdf(request: HttpRequest, pk: int) -> HttpResponse:
     resp = HttpResponse(pdf_bytes, content_type="application/pdf")
     resp["Content-Disposition"] = f'attachment; filename="{nome_arquivo_questionario(empresa, simulacao.pk)}"'
     return resp
-
-
-def chat_page(request: HttpRequest):
-    try:
-        sim = request.session.get(SESSAO_SIM)
-    except DatabaseError:
-        sim = None
-    return render(
-        request,
-        "meu_app/chat.html",
-        {
-            "simulacao": sim,
-            **_opcoes_formulario(),
-        },
-    )
 
 
 # ----------------------------------------------------------------- APIs
