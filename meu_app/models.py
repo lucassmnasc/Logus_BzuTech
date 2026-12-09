@@ -13,7 +13,7 @@ class DadosConta(models.Model):
 
 
 class RespostaQuestionario(models.Model):
-    """Respostas do questionário do simulador (perguntas 2 a 19), uma linha por envio."""
+    """Respostas do questionário do simulador (perguntas 1 a 18), uma linha por envio."""
 
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="questionarios"
@@ -42,7 +42,7 @@ class RespostaQuestionario(models.Model):
 
     # Bloco 3: diagnóstico específico
     funcionarios = models.CharField(max_length=20)
-    area_m2 = models.PositiveIntegerField(null=True, blank=True)  # pergunta 10
+    area_m2 = models.PositiveIntegerField(null=True, blank=True)  # pergunta 9
     conta_energia_mensal = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     diagnostico = models.JSONField(default=dict, blank=True)
 

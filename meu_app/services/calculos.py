@@ -39,7 +39,7 @@ def calcular_base(respostas: Dict[str, Any]) -> Dict[str, Any]:
     Os valores em R$ saem como float com 2 casas para caberem no JSONField.
     """
     recomendacao = recomendar_dispositivos(respostas)
-    area_m2 = respostas.get("area_m2")  # pergunta 10
+    area_m2 = respostas.get("area_m2")  # pergunta 9
     catalogo = {d.codigo: d for d in Dispositivo.objects.all()}
 
     itens: List[Dict[str, Any]] = []

@@ -1,4 +1,4 @@
-// Questionário do Simulador Bzu: perguntas 2 a 19 (a pergunta 1 é a criação da conta).
+// Questionário do Simulador Bzu: perguntas 1 a 18.
 // Cada pergunta é descrita em PERGUNTAS e desenhada no cartão #pergunta, uma por vez.
 
 const CHAVE_ESTADO = 'bzu_questionario';
@@ -37,7 +37,7 @@ const outro = (rotulo = 'Outro.', label = 'Descreva') => ({ valor: 'outro', rotu
 const PERGUNTAS = {
   // ---------------------------------------------------------- Bloco 1
   segmento: {
-    bloco: 'perfil', numero: '2', tipo: 'multipla',
+    bloco: 'perfil', numero: '1', tipo: 'multipla',
     titulo: 'Em qual segmento sua empresa atua?',
     opcoes: [
       ['industria-manufatura', 'Indústria e manufatura'],
@@ -55,7 +55,7 @@ const PERGUNTAS = {
     outro: outro('Outros serviços e operações', 'Descreva o segmento da sua empresa'),
   },
   'conhece-iot': {
-    bloco: 'perfil', numero: '3', tipo: 'unica',
+    bloco: 'perfil', numero: '2', tipo: 'unica',
     titulo: 'Você já ouviu falar em IoT?',
     opcoes: [
       ['sim', 'Sim'],
@@ -65,12 +65,12 @@ const PERGUNTAS = {
     explicacao: ['nao', 'ja-ouvi'],
   },
   'usa-iot': {
-    bloco: 'perfil', numero: '4', tipo: 'unica',
+    bloco: 'perfil', numero: '3', tipo: 'unica',
     titulo: 'Vocês já utilizam alguma solução de IoT para monitorar o funcionamento da sua operação?',
     opcoes: [['sim', 'Sim'], ['nao', 'Não']],
   },
   'uso-iot': {
-    bloco: 'perfil', numero: '4.1', tipo: 'multipla',
+    bloco: 'perfil', numero: '3.1', tipo: 'multipla',
     titulo: 'Como você utiliza o monitoramento por IoT em sua operação?',
     opcoes: [
       ['maquinas', 'Monitoramento de máquinas e equipamentos – Acompanhamento do funcionamento, desempenho e possíveis falhas dos equipamentos'],
@@ -85,7 +85,7 @@ const PERGUNTAS = {
     outro: outro('Outro – Permite descrever uma aplicação diferente', 'Descreva a aplicação de IoT utilizada na sua operação'),
   },
   'acompanhamento-atual': {
-    bloco: 'perfil', numero: '4.1', tipo: 'unica',
+    bloco: 'perfil', numero: '3.1', tipo: 'unica',
     titulo: 'Então, como você realiza o acompanhamento da sua operação atualmente?',
     opcoes: [
       ['frequente', 'Temos controle e acompanhamento frequente.'],
@@ -98,7 +98,7 @@ const PERGUNTAS = {
     ],
   },
   porte: {
-    bloco: 'perfil', numero: '5', tipo: 'unica',
+    bloco: 'perfil', numero: '4', tipo: 'unica',
     titulo: 'Qual é o porte da empresa? (de acordo com a sua receita bruta anual)',
     notaRodape: '*Classificações de acordo com o BNDES (fonte: bnds.gov.br).',
     opcoes: [
@@ -109,7 +109,7 @@ const PERGUNTAS = {
     ],
   },
   unidades: {
-    bloco: 'perfil', numero: '6', tipo: 'unica',
+    bloco: 'perfil', numero: '5', tipo: 'unica',
     titulo: 'Quantas unidades ou estabelecimentos sua empresa possui?',
     opcoes: [
       ['1', '1 unidade'], ['2-5', '2 a 5 unidades'], ['6-10', '6 a 10 unidades'],
@@ -120,7 +120,7 @@ const PERGUNTAS = {
 
   // ---------------------------------------------------------- Bloco 2
   horario: {
-    bloco: 'operacao', numero: '7', tipo: 'colunas',
+    bloco: 'operacao', numero: '6', tipo: 'colunas',
     titulo: 'Como funciona o horário de operação da empresa?',
     instrucao: 'Marque uma opção em cada coluna.',
     colunas: [
@@ -146,7 +146,7 @@ const PERGUNTAS = {
     ],
   },
   setor: {
-    bloco: 'operacao', numero: '8', tipo: 'multipla',
+    bloco: 'operacao', numero: '7', tipo: 'multipla',
     titulo: 'Qual setor da sua operação você gostaria de analisar a implementação de IoT?',
     opcoes: [
       ['energia', 'Consumo e qualidade de energia elétrica'],
@@ -166,7 +166,7 @@ const PERGUNTAS = {
     },
   },
   situacoes: {
-    bloco: 'operacao', numero: '8.1', tipo: 'multipla',
+    bloco: 'operacao', numero: '7.1', tipo: 'multipla',
     titulo: 'Quais situações você gostaria de melhorar na sua operação?',
     opcoes: [
       ['energia', 'Gastos elevados com energia elétrica'],
@@ -182,14 +182,14 @@ const PERGUNTAS = {
     outro: outro('Outro', 'Descreva a situação'),
   },
   prioridade: {
-    bloco: 'operacao', numero: '8.2', tipo: 'unica',
+    bloco: 'operacao', numero: '7.2', tipo: 'unica',
     titulo: 'Qual dessas operações você deseja analisar primeiro?',
     opcoes: [], // preenchidas a partir das respostas 8 ou 8.1
   },
 
   // ---------------------------------------------------------- Bloco 3
   funcionarios: {
-    bloco: 'diagnostico', numero: '9', tipo: 'unica',
+    bloco: 'diagnostico', numero: '8', tipo: 'unica',
     titulo: 'Quantos funcionários trabalham nessa operação?',
     opcoes: [
       ['1-5', '1 a 5 funcionários'], ['6-20', '6 a 20 funcionários'], ['21-50', '21 a 50 funcionários'],
@@ -198,30 +198,30 @@ const PERGUNTAS = {
       ['1000+', '+1000 funcionários'],
     ],
   },
-  // Pergunta 10 (o PDF pula do 9 para o 11): base do dimensionamento por área em calculos.py
+  // Pergunta 9 (não estava no PDF original da pesquisa): base do dimensionamento por área em calculos.py
   area: {
-    bloco: 'diagnostico', numero: '10', tipo: 'numero', unidade: 'm²', maximo: 1000000,
+    bloco: 'diagnostico', numero: '9', tipo: 'numero', unidade: 'm²', maximo: 1000000,
     titulo: 'Qual é a área aproximada, em m², dos ambientes que serão monitorados?',
     instrucao: 'Some a área de todos os ambientes do setor que será analisado. Uma estimativa já ajuda.',
   },
 
   // 1. Energia
   'energia-equipamentos': {
-    bloco: 'diagnostico', numero: '11.1', tipo: 'texto',
+    bloco: 'diagnostico', numero: '10.1', tipo: 'texto',
     titulo: 'Quais equipamentos representam os maiores gastos com energia elétrica?',
     placeholder: 'Ex.: compressores, ar-condicionado central, fornos...',
   },
   'energia-conta': {
-    bloco: 'diagnostico', numero: '11.2', tipo: 'moeda',
+    bloco: 'diagnostico', numero: '10.2', tipo: 'moeda',
     titulo: 'Qual é o valor médio mensal da conta de energia elétrica da operação analisada?',
   },
   'energia-dificuldade': {
-    bloco: 'diagnostico', numero: '11.3', tipo: 'texto',
+    bloco: 'diagnostico', numero: '10.3', tipo: 'texto',
     titulo: 'Qual é a sua principal dificuldade em relação ao consumo de energia?',
     placeholder: 'Ex.: não sabemos quais equipamentos consomem mais, picos de demanda...',
   },
   'energia-setores': {
-    bloco: 'diagnostico', numero: '11.4', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '10.4', tipo: 'multipla',
     titulo: 'Nesse setor, quais equipamentos representam os maiores gastos com energia elétrica?',
     opcoes: AMBIENTES_FRIO,
     outro: outro('Outros'),
@@ -229,13 +229,13 @@ const PERGUNTAS = {
 
   // 2. Temperatura e umidade
   'temperatura-ambientes': {
-    bloco: 'diagnostico', numero: '12.1', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '11.1', tipo: 'multipla',
     titulo: 'Quais ambientes ou equipamentos precisam de controle de temperatura e umidade?',
     opcoes: AMBIENTES_FRIO,
     outro: outro('Outros'),
   },
   'temperatura-finalidade': {
-    bloco: 'diagnostico', numero: '12.2', tipo: 'unica',
+    bloco: 'diagnostico', numero: '11.2', tipo: 'unica',
     titulo: 'Qual é a principal finalidade desse monitoramento?',
     opcoes: [
       ['alteracoes', 'Evitar alterações inadequadas de temperatura.'],
@@ -249,7 +249,7 @@ const PERGUNTAS = {
 
   // 3. Qualidade do ar
   'ar-variaveis': {
-    bloco: 'diagnostico', numero: '13.1', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '12.1', tipo: 'multipla',
     titulo: 'O que você gostaria de acompanhar na qualidade do ar dos ambientes?',
     opcoes: [
       ['eco2', 'Concentração de CO₂ equivalente.'],
@@ -260,7 +260,7 @@ const PERGUNTAS = {
     outro: outro('Outros'),
   },
   'ar-ambientes': {
-    bloco: 'diagnostico', numero: '13.2', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '12.2', tipo: 'multipla',
     titulo: 'Em quais ambientes você deseja realizar esse monitoramento?',
     opcoes: [
       ['trabalho', 'Salas de trabalho.'],
@@ -273,7 +273,7 @@ const PERGUNTAS = {
     outro: outro('Outros'),
   },
   'ar-finalidade': {
-    bloco: 'diagnostico', numero: '13.3', tipo: 'unica',
+    bloco: 'diagnostico', numero: '12.3', tipo: 'unica',
     titulo: 'Qual é a finalidade desse monitoramento?',
     opcoes: [
       ['melhorar', 'Melhorar as condições ambientais.'],
@@ -287,7 +287,7 @@ const PERGUNTAS = {
 
   // 4. Pressão diferencial
   'pressao-ambientes': {
-    bloco: 'diagnostico', numero: '14.1', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '13.1', tipo: 'multipla',
     titulo: 'Em quais ambientes ou sistemas você precisa acompanhar a diferença de pressão?',
     opcoes: [
       ['salas-limpas', 'Salas limpas.'],
@@ -299,7 +299,7 @@ const PERGUNTAS = {
     outro: outro(),
   },
   'pressao-finalidade': {
-    bloco: 'diagnostico', numero: '14.2', tipo: 'unica',
+    bloco: 'diagnostico', numero: '13.2', tipo: 'unica',
     titulo: 'Qual é a principal finalidade desse monitoramento?',
     opcoes: [
       ['garantir', 'Garantir diferenças de pressão entre ambientes.'],
@@ -312,7 +312,7 @@ const PERGUNTAS = {
 
   // 5. Portas e janelas
   'portas-estruturas': {
-    bloco: 'diagnostico', numero: '15.1', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '14.1', tipo: 'multipla',
     titulo: 'Quais estruturas você gostaria de monitorar?',
     opcoes: [
       ['camaras-frias', 'Portas de câmaras frias.'],
@@ -324,7 +324,7 @@ const PERGUNTAS = {
     outro: outro(),
   },
   'portas-motivo': {
-    bloco: 'diagnostico', numero: '15.2', tipo: 'unica',
+    bloco: 'diagnostico', numero: '14.2', tipo: 'unica',
     titulo: 'Qual é o principal motivo desse monitoramento?',
     opcoes: [
       ['indevidas', 'Identificar portas abertas indevidamente.'],
@@ -337,7 +337,7 @@ const PERGUNTAS = {
 
   // 6. Luminosidade
   'luminosidade-ambientes': {
-    bloco: 'diagnostico', numero: '16.1', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '15.1', tipo: 'multipla',
     titulo: 'Em quais ambientes você gostaria de monitorar a luminosidade?',
     opcoes: [
       ['trabalho', 'Ambientes de trabalho.'],
@@ -349,7 +349,7 @@ const PERGUNTAS = {
     outro: outro(),
   },
   'luminosidade-motivo': {
-    bloco: 'diagnostico', numero: '16.2', tipo: 'unica',
+    bloco: 'diagnostico', numero: '15.2', tipo: 'unica',
     titulo: 'Qual é o principal motivo desse monitoramento?',
     opcoes: [
       ['niveis', 'Acompanhar os níveis de iluminação.'],
@@ -361,7 +361,7 @@ const PERGUNTAS = {
 
   // 7. Gases e partículas
   'gases-ambientes': {
-    bloco: 'diagnostico', numero: '17.1', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '16.1', tipo: 'multipla',
     titulo: 'Em quais ambientes você gostaria de monitorar a concentração de gases e partículas?',
     opcoes: [
       ['industriais', 'Ambientes industriais e áreas de produção.'],
@@ -375,7 +375,7 @@ const PERGUNTAS = {
     outro: outro(),
   },
   'gases-substancias': {
-    bloco: 'diagnostico', numero: '17.2', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '16.2', tipo: 'multipla',
     titulo: 'Quais substâncias ou partículas você gostaria de monitorar?',
     opcoes: [
       ['eco2', 'CO₂ equivalente (eCO₂).'],
@@ -386,7 +386,7 @@ const PERGUNTAS = {
     outro: outro(),
   },
   'gases-objetivo': {
-    bloco: 'diagnostico', numero: '17.3', tipo: 'unica',
+    bloco: 'diagnostico', numero: '16.3', tipo: 'unica',
     titulo: 'Qual é o principal objetivo desse monitoramento?',
     opcoes: [
       ['alteracoes', 'Identificar alterações na qualidade do ar.'],
@@ -401,7 +401,7 @@ const PERGUNTAS = {
 
   // 8. Máquinas e equipamentos
   'maquinas-tipos': {
-    bloco: 'diagnostico', numero: '18.1', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '17.1', tipo: 'multipla',
     titulo: 'Que tipo de máquinas ou equipamentos você gostaria de monitorar?',
     opcoes: [
       ['producao', 'Máquinas de produção industrial.'],
@@ -414,7 +414,7 @@ const PERGUNTAS = {
     outro: outro(),
   },
   'maquinas-variaveis': {
-    bloco: 'diagnostico', numero: '18.2', tipo: 'multipla',
+    bloco: 'diagnostico', numero: '17.2', tipo: 'multipla',
     titulo: 'O que você gostaria de acompanhar nesses equipamentos?',
     opcoes: [
       ['energia', 'Consumo de energia elétrica.'],
@@ -426,7 +426,7 @@ const PERGUNTAS = {
     outro: outro(),
   },
   'maquinas-quantidade': {
-    bloco: 'diagnostico', numero: '18.3', tipo: 'unica',
+    bloco: 'diagnostico', numero: '17.3', tipo: 'unica',
     titulo: 'Quantos equipamentos você gostaria de monitorar?',
     opcoes: [
       ['1', '1'], ['2-5', '2 a 5'], ['6-10', '6 a 10'], ['11-20', '11 a 20'],
@@ -434,7 +434,7 @@ const PERGUNTAS = {
     ],
   },
   'maquinas-objetivo': {
-    bloco: 'diagnostico', numero: '18.4', tipo: 'unica',
+    bloco: 'diagnostico', numero: '17.4', tipo: 'unica',
     titulo: 'Qual é o principal objetivo desse monitoramento?',
     opcoes: [
       ['consumo', 'Identificar equipamentos que consomem mais energia.'],
@@ -449,12 +449,12 @@ const PERGUNTAS = {
 
   // 9. Outras variáveis
   'outras-local': {
-    bloco: 'diagnostico', numero: '19.1', tipo: 'texto',
+    bloco: 'diagnostico', numero: '18.1', tipo: 'texto',
     titulo: 'Em qual ambiente, equipamento ou processo essa necessidade está presente?',
     placeholder: 'Ex.: linha de envase, depósito de insumos...',
   },
   'outras-problema': {
-    bloco: 'diagnostico', numero: '19.2', tipo: 'texto',
+    bloco: 'diagnostico', numero: '18.2', tipo: 'texto',
     titulo: 'Qual problema ou dificuldade você pretende solucionar com esse monitoramento?',
     placeholder: 'Descreva o problema que você quer resolver.',
   },
@@ -472,7 +472,7 @@ const PERGUNTAS_POR_SETOR = {
   outras: ['outras-local', 'outras-problema'],
 };
 
-// Pergunta 8.1: cada situação aponta para os setores em que os sensores da Bzu ajudam.
+// Pergunta 7.1: cada situação aponta para os setores em que os sensores da Bzu ajudam.
 const SITUACAO_PARA_SETORES = {
   energia: ['energia', 'maquinas'],
   desperdicio: ['temperatura', 'maquinas'],

@@ -1,7 +1,7 @@
 """Motor de estimativas operacionais, energéticas e financeiras do Simulador "Bizu".
 
 Implementa os 9 itens obrigatórios do relatório de resultado a partir das respostas do
-questionário (perguntas 2 a 19) e dos dispositivos dimensionados em `calculos.py`,
+questionário (perguntas 1 a 18) e dos dispositivos dimensionados em `calculos.py`,
 seguindo rigorosamente as diretrizes do projeto:
 
   1. Dispositivos Bzu recomendados (sem expor custo de implementação em IoT)

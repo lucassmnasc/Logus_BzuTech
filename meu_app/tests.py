@@ -708,12 +708,12 @@ class FluxoSimulacaoTests(TestCase):
         self.assertEqual(pagina.status_code, 200)
         # Rodapé mantém apenas Refazer simulação (sem "Tirar dúvidas com a \"Bizu\" AI")
         self.assertNotContains(pagina, 'Tirar dúvidas com a "Bizu" AI')
-        # Exibe os demais setores marcados na P8 para simular em sequência
+        # Exibe os demais setores marcados na P7 para simular em sequência
         self.assertContains(pagina, "Continue simulando as outras opções que você marcou")
         self.assertContains(pagina, f"continuar={dados['simulacao_id']}&amp;setor=energia")
         self.assertContains(pagina, f"continuar={dados['simulacao_id']}&amp;setor=temperatura")
 
-        # Ao clicar para continuar em "energia", pré-carrega os dados e posiciona na P9 ("funcionarios")
+        # Ao clicar para continuar em "energia", pré-carrega os dados e posiciona na P8 ("funcionarios")
         cont = self.client.get(f"{reverse('questionario')}?continuar={dados['simulacao_id']}&setor=energia")
         self.assertEqual(cont.status_code, 200)
         self.assertContains(cont, "continuar-simulacao-data")

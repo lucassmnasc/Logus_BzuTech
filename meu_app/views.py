@@ -221,7 +221,7 @@ SITUACAO_PARA_SETORES = {
 
 
 def _setores_candidatos_questionario(respostas_campos: Dict[str, Any]) -> list[str]:
-    """Retorna a lista de setores selecionados na P8 ou sugeridos pela P8.1."""
+    """Retorna a lista de setores selecionados na P7 ou sugeridos pela P7.1."""
     setores = list(respostas_campos.get("setores") or [])
     if "nao-sei" in setores:
         pontos: Dict[str, float] = {}
@@ -233,7 +233,7 @@ def _setores_candidatos_questionario(respostas_campos: Dict[str, Any]) -> list[s
 
 
 def _reconstruir_respostas_base(sim: Simulacao) -> Dict[str, Any]:
-    """Recupera o dicionário de respostas do front-end (Bloco 1, Bloco 2, P9 e P10) de uma simulação anterior."""
+    """Recupera o dicionário de respostas do front-end (Bloco 1, Bloco 2, P8 e P9) de uma simulação anterior."""
     if sim.questionario and isinstance(sim.questionario.respostas, dict) and sim.questionario.respostas:
         bruto = sim.questionario.respostas
         chaves_comuns = (
@@ -347,7 +347,7 @@ def resultado_page(request: HttpRequest, pk: int) -> HttpResponse:
     dados_conta = getattr(request.user, "dados_conta", None)
     empresa_nome = getattr(dados_conta, "nome_empresa", "") if dados_conta else ""
 
-    # Identifica outras seções/setores marcados na Pergunta 8 / 8.1 para permitir simular todos
+    # Identifica outras seções/setores marcados na Pergunta 7 / 7.1 para permitir simular todos
     respostas_sim = simulacao.respostas or {}
     candidatos = _setores_candidatos_questionario(respostas_sim)
     setor_atual = respostas_sim.get("setor_analisado") or ""

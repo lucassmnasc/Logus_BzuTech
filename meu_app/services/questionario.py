@@ -132,7 +132,7 @@ AREA_MAXIMA_M2 = 1_000_000
 
 
 def _validar_area(bruto: Any) -> int:
-    """Pergunta 10: área aproximada em m², inteiro entre 1 e 1.000.000."""
+    """Pergunta 9: área aproximada em m², inteiro entre 1 e 1.000.000."""
     valor = (bruto if isinstance(bruto, dict) else {}).get("valor")
     if isinstance(valor, bool) or not isinstance(valor, (int, float)) or valor != int(valor):
         raise RespostaInvalida("area")
