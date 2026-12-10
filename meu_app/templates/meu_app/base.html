@@ -8,26 +8,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;700&family=Montserrat:wght@200;300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="{% static 'meu_app/css/base.css' %}?v=7">
-  <link rel="stylesheet" href="{% static 'meu_app/css/chat.css' %}?v=7">
+  <link rel="stylesheet" href="{% static 'meu_app/css/chat.css' %}?v=13">
   {% block css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <canvas id="bg" aria-hidden="true"></canvas>
-
-  <!-- Gradientes compartilhados pela logo Bizu AI -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <linearGradient id="bizu-grad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#bb1dd4"/><stop offset="1" stop-color="#610f6e"/>
-      </linearGradient>
-      <linearGradient id="bizu-grad-anel" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#4ef2df"/><stop offset=".55" stop-color="#e09ff1"/><stop offset="1" stop-color="#bb1dd4" stop-opacity=".2"/>
-      </linearGradient>
-      <radialGradient id="bizu-halo">
-        <stop offset=".45" stop-color="#bb1dd4" stop-opacity=".55"/><stop offset="1" stop-color="#bb1dd4" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-  </svg>
 
   <header class="navbar">
     <a class="logo" href="{% url 'home' %}"><img src="{% static 'meu_app/img/bzu_tech_logo.png' %}" alt="Bzu Tech"></a>
@@ -98,7 +83,7 @@
   </div>
 
   <script src="{% static 'meu_app/js/base.js' %}?v=8" defer></script>
-  <script src="{% static 'meu_app/js/chat.js' %}?v=9" defer></script>
+  <script src="{% static 'meu_app/js/chat.js' %}?v=11" defer></script>
   {% block js %}{% endblock %}
 </body>
 </html>

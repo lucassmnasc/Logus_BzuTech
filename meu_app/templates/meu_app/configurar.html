@@ -1,7 +1,7 @@
 {% extends 'meu_app/base.html' %}
 {% load static %}
 {% block title %}Bzu Tech | Resultado da Simulação #{{ simulacao.pk }}{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/configurar.css' %}?v=7">{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'meu_app/css/configurar.css' %}?v=9">{% endblock %}
 
 {% block content %}
 <div class="container resultado">
@@ -322,6 +322,18 @@
     <div class="acoes animar-entrada">
       <a class="btn btn-outline" href="{% url 'questionario' %}">Refazer simulação</a>
     </div>
+
+    {# ===================== AVISO EXPLÍCITO DE CARÁTER PREDITIVO ===================== #}
+    <section class="aviso-simulacao glass animar-entrada" role="note" aria-labelledby="titulo-aviso-simulacao">
+      <span class="aviso-simulacao__icone" aria-hidden="true">⚠</span>
+      <div class="aviso-simulacao__texto">
+        <strong id="titulo-aviso-simulacao">ATENÇÃO!</strong>
+        <p>
+          Isto é apenas uma simulação, não representa ganhos reais ou quaisquer tipos de retorno garantido ao usuário,
+          somente uma possível predição estimada com base nas informações fornecidas.
+        </p>
+      </div>
+    </section>
   {% endif %}
 </div>
 {% endblock %}

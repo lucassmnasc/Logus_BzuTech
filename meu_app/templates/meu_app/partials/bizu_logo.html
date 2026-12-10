@@ -1,10 +1,35 @@
-<svg class="bizu-logo {{ classe|default:'' }}" viewBox="0 0 64 64" width="{{ tamanho|default:36 }}" height="{{ tamanho|default:36 }}" aria-hidden="true" focusable="false">
-  <circle class="bl-halo" cx="32" cy="32" r="30" fill="url(#bizu-halo)"/>
-  <g class="bl-orbita">
-    <ellipse class="bl-anel" cx="32" cy="32" rx="28" ry="10.5" transform="rotate(-28 32 32)" fill="none" stroke="url(#bizu-grad-anel)" stroke-width="1.8" stroke-linecap="round"/>
-    <circle class="bl-sat" cx="56.7" cy="18.9" r="2.6" fill="#4ef2df"/>
-  </g>
-  <circle class="bl-nucleo" cx="32" cy="32" r="17" fill="url(#bizu-grad)"/>
-  <path class="bl-letra" d="M25.5 42V22h7.5a5 5 0 0 1 0 10h-7.5h8.5a5 5 0 0 1 0 10H25.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle class="bl-ponto" cx="42" cy="22.5" r="2.1" fill="#f3d9fa"/>
-</svg>
+{% load static %}<span class="bizu-logo {{ classe|default:'' }}" style="--tam: {{ tamanho|default:36 }}px;" aria-hidden="true">
+  <img
+    class="bl-img"
+    src="{% static 'meu_app/img/bizu_ai_corpo.png' %}"
+    width="{{ tamanho|default:36 }}"
+    height="{{ tamanho|default:36 }}"
+    alt=""
+    decoding="async"
+  >
+  <img
+    class="bl-luz"
+    src="{% static 'meu_app/img/bizu_ai_luz.png' %}?v=2"
+    alt=""
+    decoding="async"
+  >
+  <svg class="bl-fx" viewBox="0 0 512 512" focusable="false">
+    <!-- Olho esquerdo (formato circular escuro real extraído da arte) -->
+    <g transform="translate(200.5 352.5) rotate(-16.7)">
+      <g class="bl-olho-anim">
+        <g transform="rotate(16.7)">
+          <image href="{% static 'meu_app/img/bizu_ai_olho_esq.png' %}" x="-30.5" y="-32.5" width="62" height="66"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- Olho direito (formato circular escuro real extraído da arte) -->
+    <g transform="translate(347.5 308.5) rotate(-16.7)">
+      <g class="bl-olho-anim">
+        <g transform="rotate(16.7)">
+          <image href="{% static 'meu_app/img/bizu_ai_olho_dir.png' %}" x="-28.5" y="-31.5" width="57" height="64"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+</span>

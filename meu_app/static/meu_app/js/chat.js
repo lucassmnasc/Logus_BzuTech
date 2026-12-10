@@ -109,11 +109,42 @@
   });
 
   // ---------------------------------------------------------------- logo
-  function animarLogo(svg) {
-    if (!svg || reduzirMovimento) return;
-    svg.classList.remove('animar');
-    void svg.getBoundingClientRect(); // reinicia a animação
-    svg.classList.add('animar');
+  const timersLogo = new WeakMap();
+
+  function animarLogo(el, { acender = false, estadoLogo = '' } = {}) {
+    if (!el || reduzirMovimento) return;
+    const prev = timersLogo.get(el);
+    if (prev) { clearTimeout(prev.pendulo); clearTimeout(prev.ideia); }
+
+    if (estadoLogo === 'apagar') {
+      el.classList.remove('acesa', 'pendulo', 'pensando', 'ideia', 'animar');
+      return;
+    }
+    if (estadoLogo === 'pensando') {
+      el.classList.remove('ideia', 'pendulo');
+      el.classList.add('acesa', 'pensando');
+      return;
+    }
+    if (estadoLogo === 'ideia') {
+      el.classList.remove('pensando', 'ideia');
+      void el.getBoundingClientRect();
+      el.classList.add('acesa', 'ideia');
+      const tIdeia = setTimeout(() => el.classList.remove('ideia'), 1050);
+      timersLogo.set(el, { pendulo: 0, ideia: tIdeia });
+      return;
+    }
+    if (estadoLogo === 'repouso') {
+      el.classList.remove('pensando', 'ideia');
+      return;
+    }
+
+    el.classList.remove('acesa', 'pendulo', 'pensando', 'ideia', 'animar');
+    void el.getBoundingClientRect(); // reinicia a animação
+    if (acender) {
+      el.classList.add('acesa', 'pendulo');
+      const tPend = setTimeout(() => el.classList.remove('pendulo'), 1150);
+      timersLogo.set(el, { pendulo: tPend, ideia: 0 });
+    }
   }
 
   // ---------------------------------------------------------------- textarea auto-ajustável
@@ -140,7 +171,7 @@
   }
 
   // ---------------------------------------------------------------- controlador de chat
-  function criarChat({ lista, form, input, chips, contador, aoModoIA }) {
+  function criarChat({ lista, form, input, chips, contador, aoModoIA, aoEstadoIA }) {
     const historico = [];
     let contexto = contextoInicial();
     let enviando = false;
@@ -186,15 +217,18 @@
       ajustar();
       adicionar('user', msg);
       const indicador = digitando();
+      if (aoEstadoIA) aoEstadoIA('pensando');
 
       try {
         const { ok, dados } = await postJSON(API_CHAT, { mensagem: msg, contexto, historico: historico.slice(-6) });
         indicador.remove();
         if (!ok) {
+          if (aoEstadoIA) aoEstadoIA('repouso');
           adicionar('assistant', dados.erro || 'Não consegui processar sua solicitação agora. Tente novamente.');
           return;
         }
         adicionar('assistant', dados.resposta);
+        if (aoEstadoIA) aoEstadoIA('ideia');
         historico.push({ role: 'user', content: msg }, { role: 'assistant', content: dados.resposta });
         if (historico.length > 12) historico.splice(0, historico.length - 12);
         if (dados.contexto) contexto = dados.contexto;
@@ -202,6 +236,7 @@
         if (aoModoIA && dados.modo_ia) aoModoIA(dados.modo_ia);
       } catch (err) {
         indicador.remove();
+        if (aoEstadoIA) aoEstadoIA('repouso');
         adicionar('assistant', err.name === 'AbortError'
           ? 'A análise demorou mais que o esperado. Tente novamente em instantes.'
           : 'Erro de conexão com o servidor. Verifique se o Django está rodando.');
@@ -255,7 +290,7 @@
     let aberto = false;
     let timerDigitacao = 0;
 
-    const alternar = (abrir = !aberto, { focarInput = true, modoExplicacao = false } = {}) => {
+    const alternar = (abrir = !aberto, { focarInput = true, modoExplicacao = false, porClique = false } = {}) => {
       aberto = abrir;
       drawer.classList.toggle('aberto', abrir);
       drawer.classList.toggle('modo-explicacao', abrir && modoExplicacao);
@@ -264,9 +299,14 @@
       fab.setAttribute('aria-expanded', String(abrir));
       if (barraContinuar) barraContinuar.hidden = !(abrir && modoExplicacao);
       if (abrir) {
-        animarLogo(logoHeader);
-        animarLogo(fab.querySelector('.bizu-logo'));
+        if (porClique) {
+          animarLogo(logoHeader, { acender: true });
+        } else {
+          animarLogo(logoHeader, { estadoLogo: 'apagar' });
+        }
         if (focarInput && !modoExplicacao) setTimeout(() => input.focus({ preventScroll: true }), 220);
+      } else {
+        animarLogo(logoHeader, { estadoLogo: 'apagar' });
       }
     };
 
@@ -375,10 +415,13 @@
       timerDigitacao = setTimeout(passo, 320);
     };
 
-    fab.addEventListener('click', () => alternar());
+    fab.addEventListener('click', () => alternar(!aberto, { porClique: true }));
     document.getElementById('bzu-chat-close')?.addEventListener('click', () => alternar(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) alternar(false); });
-    document.querySelectorAll('[data-abrir-chat]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); alternar(true); }));
+    document.querySelectorAll('[data-abrir-chat]').forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault();
+      alternar(true, { porClique: true });
+    }));
     window.addEventListener('bizu:explicar-iot', (e) => {
       if (e.detail?.blocos) abrirComMensagemDigitada(e.detail.blocos, { idUnico: e.detail.idUnico || 'explicacao-iot' });
     });
@@ -392,6 +435,7 @@
         const sub = document.getElementById('bzu-widget-modo');
         if (sub) sub.textContent = rotuloModo(modo);
       },
+      aoEstadoIA: (st) => animarLogo(logoHeader, { estadoLogo: st }),
     });
   }
 

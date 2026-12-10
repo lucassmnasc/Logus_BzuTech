@@ -6,6 +6,7 @@ import re
 import unicodedata
 from datetime import datetime
 from io import BytesIO
+from pathlib import Path
 from typing import Any, Dict
 from xml.sax.saxutils import escape
 
@@ -62,6 +63,9 @@ def _p(texto: Any, estilo) -> Paragraph:
     return Paragraph(escape(str(texto if texto not in (None, "") else "—")), estilo)
 
 
+LOGO_BIZU_PATH = Path(__file__).resolve().parent.parent / "static" / "meu_app" / "img" / "bizu_ai_logo.png"
+
+
 def _cabecalho_rodape(canvas, doc):
     largura, altura = A4
     canvas.saveState()
@@ -70,11 +74,23 @@ def _cabecalho_rodape(canvas, doc):
     canvas.setFillColor(ROXO_VIVO)
     canvas.rect(0, altura - 23.2 * mm, largura, 1.2 * mm, fill=1, stroke=0)
     # marca
-    canvas.setFillColor(ROXO_VIVO)
-    canvas.circle(20 * mm, altura - 11 * mm, 5 * mm, fill=1, stroke=0)
+    if LOGO_BIZU_PATH.exists():
+        canvas.drawImage(
+            str(LOGO_BIZU_PATH),
+            14 * mm,
+            altura - 17.5 * mm,
+            width=12 * mm,
+            height=12 * mm,
+            mask="auto",
+            preserveAspectRatio=True,
+        )
+    else:
+        canvas.setFillColor(ROXO_VIVO)
+        canvas.circle(20 * mm, altura - 11 * mm, 5 * mm, fill=1, stroke=0)
+        canvas.setFillColor(colors.white)
+        canvas.setFont("Helvetica-Bold", 11)
+        canvas.drawCentredString(20 * mm, altura - 12.4 * mm, "B")
     canvas.setFillColor(colors.white)
-    canvas.setFont("Helvetica-Bold", 11)
-    canvas.drawCentredString(20 * mm, altura - 12.4 * mm, "B")
     canvas.setFont("Helvetica-Bold", 14)
     canvas.drawString(28 * mm, altura - 10 * mm, '"Bizu" AI')
     canvas.setFont("Helvetica", 8.5)
@@ -230,6 +246,19 @@ def gerar_pdf(simulacao: Dict[str, Any]) -> bytes:
             h.append(Spacer(1, 4))
 
     h.append(Spacer(1, 10))
+    disclaimer_chat = Table([[Paragraph(
+        "<b>Aviso importante:</b> Isto é apenas uma simulação, não representa ganhos reais ou quaisquer tipos de "
+        "retorno garantido ao usuário, somente uma possível predição estimada com base nas informações fornecidas.",
+        est["corpo"],
+    )]], colWidths=[larg])
+    disclaimer_chat.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fff8e1")),
+        ("BOX", (0, 0), (-1, -1), 0.8, colors.HexColor("#e0a800")),
+        ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+    ]))
+    h.append(KeepTogether([disclaimer_chat]))
+    h.append(Spacer(1, 8))
     h.append(_p(
         "Metodologia: valores de referência do catálogo Bzu Tech ajustados por segmento, modo de operação e "
         "maturidade de coleta de dados. Quando informados, a conta de energia e o gasto com manutenção são "
@@ -304,6 +333,20 @@ def gerar_pdf_questionario(
         f"Porte: {ctx['porte_rotulo']} · Responsável: {responsavel or '—'}"
     )
     h.append(_p(sub, est["sub"]))
+    h.append(Spacer(1, 6))
+
+    disclaimer_tbl = Table([[Paragraph(
+        "<b>Aviso importante:</b> Isto é apenas uma simulação, não representa ganhos reais ou quaisquer tipos de "
+        "retorno garantido ao usuário, somente uma possível predição estimada com base nas informações fornecidas.",
+        est["corpo"],
+    )]], colWidths=[larg])
+    disclaimer_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fff8e1")),
+        ("BOX", (0, 0), (-1, -1), 0.8, colors.HexColor("#e0a800")),
+        ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+    ]))
+    h.append(KeepTogether([disclaimer_tbl]))
     h.append(Spacer(1, 8))
 
     # 4 KPIs principais

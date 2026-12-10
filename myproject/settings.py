@@ -143,6 +143,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else []
+WHITENOISE_USE_FINDERS = DEBUG or not bool(os.getenv('RENDER'))
+WHITENOISE_AUTOREFRESH = DEBUG or not bool(os.getenv('RENDER'))
 
 
 # Email (usa SMTP automaticamente quando EMAIL_HOST estiver definido no .env; senão imprime no console)

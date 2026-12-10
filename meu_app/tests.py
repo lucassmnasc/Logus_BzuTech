@@ -739,6 +739,9 @@ class FluxoSimulacaoTests(TestCase):
 
         pagina = self.client.get(dados["url_resultado"])
         self.assertEqual(pagina.status_code, 200)
+        # Exibe caixa explícita de caráter preditivo da simulação no final da página
+        self.assertContains(pagina, "ATENÇÃO!")
+        self.assertContains(pagina, "Isto é apenas uma simulação, não representa ganhos reais")
         # Rodapé mantém apenas Refazer simulação (sem "Tirar dúvidas com a \"Bizu\" AI")
         self.assertNotContains(pagina, 'Tirar dúvidas com a "Bizu" AI')
         # Exibe os demais setores marcados na P7 para simular em sequência
