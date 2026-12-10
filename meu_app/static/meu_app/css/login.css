@@ -41,7 +41,32 @@
 
 .auth-submit {
   width: 100%;
-  margin-top: 16px;
+  margin-top: 12px;
+}
+
+.auth-forgot {
+  margin: 2px 0 4px;
+  text-align: right;
+  font-size: 13.5px;
+}
+
+.auth-forgot a {
+  color: #e09ff1;
+  font-weight: 600;
+}
+
+.auth-forgot a:hover {
+  text-decoration: underline;
+}
+
+.auth-success {
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border: 1px solid rgba(78, 242, 223, 0.45);
+  border-radius: 12px;
+  background: rgba(18, 161, 155, 0.16);
+  color: #dffcf8;
+  line-height: 1.55;
 }
 
 .auth-error {

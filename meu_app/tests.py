@@ -165,6 +165,7 @@ class LoginViewTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "meu_app/css/login.css")
         self.assertContains(resp, "Entrar")
+        self.assertContains(resp, f'href="{reverse("password_reset")}">Esqueceu a senha?</a>')
         self.assertContains(resp, f'href="{reverse("conta")}">Criar conta</a>')
         self.assertContains(resp, 'name="email"')
         self.assertContains(resp, 'name="senha"')
@@ -180,6 +181,43 @@ class LoginViewTests(TestCase):
         resp = self.client.post(reverse("login"), {"email": "naoexiste@bzu.com", "senha": "errada"})
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "E-mail ou senha inválidos.")
+
+    def test_fluxo_completo_esqueceu_senha(self):
+        import re
+        from django.core import mail
+
+        User = get_user_model()
+        user = User.objects.create_user(
+            username="reset_u", first_name="Lucas", email="lucas@bzu.com", password="SenhaAntiga123!"
+        )
+
+        # 1. Solicita redefinição
+        resp = self.client.post(reverse("password_reset"), {"email": "lucas@bzu.com"})
+        self.assertRedirects(resp, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        corpo = mail.outbox[0].body
+        match = re.search(r"(/redefinir-senha/[^\s]+)", corpo)
+        self.assertIsNotNone(match, f"Link de redefinição não encontrado em: {corpo}")
+
+        # 2. Acessa o link e define a nova senha
+        link = match.group(1)
+        get_confirm = self.client.get(link, follow=True)
+        self.assertEqual(get_confirm.status_code, 200)
+        self.assertContains(get_confirm, "Definir nova senha")
+
+        post_confirm = self.client.post(
+            get_confirm.request["PATH_INFO"],
+            {"new_password1": "NovaSenhaForte2026!", "new_password2": "NovaSenhaForte2026!"},
+        )
+        self.assertRedirects(post_confirm, reverse("password_reset_complete"))
+
+        # 3. Confirma que a nova senha funciona no login
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("NovaSenhaForte2026!"))
+        login_resp = self.client.post(
+            reverse("login"), {"email": "lucas@bzu.com", "senha": "NovaSenhaForte2026!"}
+        )
+        self.assertRedirects(login_resp, reverse("home"))
 
     def test_conta_get_exibe_campos_e_estilos(self):
         response = self.client.get(reverse("conta"))
